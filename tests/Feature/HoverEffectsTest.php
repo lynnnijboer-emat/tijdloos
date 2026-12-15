@@ -17,6 +17,15 @@ test('the theme defines the hover and zoom durations next to the soft easing', f
         ->toContain('--duration-zoom: 700ms;');
 });
 
+test('revealed elements keep the colour fade that the reveal transition would otherwise override', function () {
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($css)
+        ->toContain('background-color var(--duration-hover) var(--ease-soft)')
+        ->toContain('color var(--duration-hover) var(--ease-soft)')
+        ->toContain('border-color var(--duration-hover) var(--ease-soft)');
+});
+
 test('every photo card zooms with the shared duration on hover and keyboard focus', function (string $path) use ($photoZoom) {
     $source = file_get_contents(resource_path("js/{$path}"));
 
