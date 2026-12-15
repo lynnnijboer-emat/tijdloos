@@ -14,12 +14,15 @@ test('no google tag is shared when analytics is not configured', function (?stri
     'invalid' => ['GT-123"><script>'],
 ]);
 
-test('the google tag id is shared when analytics is configured', function () {
-    config(['services.google_tag.id' => 'GT-W6KMGW7']);
+test('the google tag id is shared when analytics is configured', function (string $tagId) {
+    config(['services.google_tag.id' => $tagId]);
 
     $this->get('/')
         ->assertInertia(fn (Assert $page) => $page->where('googleTagId', 'GT-W6KMGW7'));
-});
+})->with([
+    'uppercase' => ['GT-W6KMGW7'],
+    'lowercase with spaces' => [' gt-w6kmgw7 '],
+]);
 
 test('no google tag script is in the html before consent', function (?string $tagId) {
     config(['services.google_tag.id' => $tagId]);
@@ -43,7 +46,7 @@ test('the banner only renders and loads the tag when a tag is configured and con
         ->toContain('Accepteren')
         ->toContain('Weigeren')
         ->and($consentSource)
-        ->toContain("if (consent.value === 'granted') {\n            loadGoogleTag(tagId);")
+        ->toMatch("/if \\(consent\\.value === 'granted'\\) \\{\\s+loadGoogleTag\\(tagId\\);/")
         ->and(substr_count($consentSource, 'loadGoogleTag('))->toBe(3)
         ->and($layoutSource)
         ->toContain('<CookieConsentBanner />')

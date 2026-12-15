@@ -40,7 +40,7 @@ function acceptCookies(): void {
         v-if="googleTagId && isBannerOpen"
         role="region"
         aria-labelledby="cookie-consent-title"
-        class="fixed inset-x-4 bottom-4 z-50 rounded-lg bg-white p-6 text-ink shadow-2xl ring-1 ring-ink/10 sm:right-auto sm:max-w-md print:hidden"
+        class="fixed inset-x-4 bottom-22 z-50 rounded-lg bg-white p-6 text-ink shadow-2xl ring-1 ring-ink/10 sm:right-auto sm:bottom-6 sm:max-w-md print:hidden"
     >
         <h2 id="cookie-consent-title" class="font-display text-lg font-semibold text-brand">Cookies</h2>
         <p class="mt-2 text-sm text-ink-soft">

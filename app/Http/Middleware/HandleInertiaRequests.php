@@ -51,7 +51,7 @@ class HandleInertiaRequests extends Middleware
      */
     private function whatsappUrl(): ?string
     {
-        $number = preg_replace('/\D+/', '', (string) config('services.whatsapp.number'));
+        $number = preg_replace(['/\D+/', '/^00/'], '', (string) config('services.whatsapp.number'));
 
         if ($number === null || $number === '') {
             return null;
@@ -67,7 +67,7 @@ class HandleInertiaRequests extends Middleware
      */
     private function googleTagId(): ?string
     {
-        $tagId = trim((string) config('services.google_tag.id'));
+        $tagId = strtoupper(trim((string) config('services.google_tag.id')));
 
         return preg_match('/^[A-Z]{1,3}-[A-Z0-9]+$/', $tagId) === 1 ? $tagId : null;
     }

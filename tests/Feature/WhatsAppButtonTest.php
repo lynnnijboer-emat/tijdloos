@@ -35,6 +35,16 @@ test('the whatsapp button is hidden when no number is configured', function (?st
     'no digits' => ['geen nummer'],
 ]);
 
+test('the international 00 prefix is removed from the whatsapp number', function () {
+    config([
+        'services.whatsapp.number' => '0031 6 1234 5678',
+        'services.whatsapp.message' => '',
+    ]);
+
+    $this->get('/')
+        ->assertInertia(fn (Assert $page) => $page->where('whatsappUrl', 'https://wa.me/31612345678'));
+});
+
 test('the public layout renders the whatsapp button only when a link is shared', function () {
     $buttonSource = file_get_contents(resource_path('js/components/WhatsAppButton.vue'));
     $layoutSource = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
