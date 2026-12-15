@@ -50,7 +50,7 @@ test('the public layout renders the whatsapp button only when a link is shared',
     $layoutSource = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
 
     expect($buttonSource)
-        ->toContain('v-if="whatsappUrl"')
+        ->toContain('v-if="whatsappUrl && hasMounted"')
         ->toContain('aria-label=')
         ->toContain('focus-visible:ring')
         ->and($layoutSource)->toContain('<WhatsAppButton />');
