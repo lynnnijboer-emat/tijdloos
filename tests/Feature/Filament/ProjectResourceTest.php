@@ -1,0 +1,215 @@
+<?php
+
+use App\Filament\Resources\Projects\Pages\CreateProject;
+use App\Filament\Resources\Projects\Pages\EditProject;
+use App\Filament\Resources\Projects\Pages\ListProjects;
+use App\Models\Category;
+use App\Models\Project;
+use App\Models\ProjectImage;
+use App\Models\User;
+use Filament\Forms\Components\Repeater;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+
+beforeEach(function () {
+    Storage::fake('public');
+
+    $this->actingAs(User::factory()->create());
+});
+
+test('the project index lists projects', function () {
+    $projects = Project::factory()->count(3)->create();
+
+    Livewire::test(ListProjects::class)
+        ->assertOk()
+        ->assertCanSeeTableRecords($projects);
+});
+
+test('the project index is sorted by publication date, newest first', function () {
+    $oldest = Project::factory()->create(['published_at' => now()->subYear()]);
+    $newest = Project::factory()->create(['published_at' => now()->subDay()]);
+
+    Livewire::test(ListProjects::class)
+        ->assertCanSeeTableRecords([$newest, $oldest], inOrder: true);
+});
+
+test('the project index can be searched by title', function () {
+    $keuken = Project::factory()->create(['title' => 'Landelijke keuken']);
+    $badkamer = Project::factory()->create(['title' => 'Moderne badkamer']);
+
+    Livewire::test(ListProjects::class)
+        ->searchTable('keuken')
+        ->assertCanSeeTableRecords([$keuken])
+        ->assertCanNotSeeTableRecords([$badkamer]);
+});
+
+test('the project index can be filtered by category', function () {
+    $category = Category::factory()->create();
+    $inCategory = Project::factory()->hasAttached($category)->create();
+    $otherProject = Project::factory()->create();
+
+    Livewire::test(ListProjects::class)
+        ->filterTable('categories', [$category->id])
+        ->assertCanSeeTableRecords([$inCategory])
+        ->assertCanNotSeeTableRecords([$otherProject]);
+});
+
+test('the project index can be filtered by published and concept status', function () {
+    $published = Project::factory()->create(['published_at' => now()->subDay()]);
+    $concept = Project::factory()->create(['published_at' => null]);
+
+    Livewire::test(ListProjects::class)
+        ->filterTable('published', true)
+        ->assertCanSeeTableRecords([$published])
+        ->assertCanNotSeeTableRecords([$concept])
+        ->filterTable('published', false)
+        ->assertCanSeeTableRecords([$concept])
+        ->assertCanNotSeeTableRecords([$published])
+        ->assertTableColumnStateSet('status', 'Concept', $concept);
+});
+
+test('the project index shows the status and imported cover images', function () {
+    Storage::disk('public')->put('wordpress/2023/05/keuken.jpg', 'image');
+
+    $project = Project::factory()->create([
+        'cover_image_path' => 'wordpress/2023/05/keuken.jpg',
+        'published_at' => now()->subDay(),
+    ]);
+
+    Livewire::test(ListProjects::class)
+        ->assertTableColumnStateSet('status', 'Gepubliceerd', $project)
+        ->assertSee(Storage::disk('public')->url('wordpress/2023/05/keuken.jpg'));
+});
+
+test('a project can be created with categories and a gallery', function () {
+    $category = Category::factory()->create();
+    $undoRepeaterFake = Repeater::fake();
+
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => 'Landelijke keuken',
+            'content' => '<p>Een warme keuken.</p>',
+            'cover_image_path' => [UploadedFile::fake()->image('cover.jpg')],
+            'published_at' => '2026-01-01 10:00:00',
+            'categories' => [$category->id],
+            'images' => [
+                ['path' => [UploadedFile::fake()->image('een.jpg')], 'alt' => 'Eerste foto'],
+                ['path' => [UploadedFile::fake()->image('twee.jpg')], 'alt' => 'Tweede foto'],
+            ],
+        ])
+        ->assertSchemaStateSet(['slug' => 'landelijke-keuken'])
+        ->call('create')
+        ->assertNotified()
+        ->assertHasNoFormErrors()
+        ->assertRedirect();
+
+    $undoRepeaterFake();
+
+    $project = Project::query()->where('slug', 'landelijke-keuken')->firstOrFail();
+
+    expect($project->title)->toBe('Landelijke keuken')
+        ->and($project->published_at?->toDateTimeString())->toBe('2026-01-01 10:00:00')
+        ->and($project->cover_image_path)->toStartWith('projects/')
+        ->and($project->categories->pluck('id')->all())->toBe([$category->id])
+        ->and($project->images->pluck('alt')->all())->toBe(['Eerste foto', 'Tweede foto'])
+        ->and($project->images->pluck('sort_order')->all())->toBe([1, 2]);
+
+    Storage::disk('public')->assertExists($project->cover_image_path);
+    $project->images->each(function (ProjectImage $image): void {
+        expect($image->path)->toStartWith('projects/gallery/');
+        Storage::disk('public')->assertExists($image->path);
+    });
+});
+
+test('a project without publication date is saved as concept', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => 'Concept project',
+            'published_at' => null,
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    assertDatabaseHas(Project::class, [
+        'slug' => 'concept-project',
+        'published_at' => null,
+    ]);
+});
+
+test('a project with imported images can be edited', function () {
+    Storage::disk('public')->put('wordpress/2023/05/keuken.jpg', 'image');
+    Storage::disk('public')->put('wordpress/2023/05/foto.jpg', 'image');
+
+    $project = Project::factory()->create([
+        'title' => 'Oude titel',
+        'slug' => 'oude-titel',
+        'cover_image_path' => 'wordpress/2023/05/keuken.jpg',
+    ]);
+    ProjectImage::factory()->for($project)->create(['path' => 'wordpress/2023/05/foto.jpg']);
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->assertOk()
+        ->assertSchemaStateSet(function (array $state): array {
+            expect($state['cover_image_path'])->toContain('wordpress/2023/05/keuken.jpg')
+                ->and(collect($state['images'])->pluck('path')->flatten()->all())->toContain('wordpress/2023/05/foto.jpg');
+
+            return [];
+        })
+        ->fillForm(['title' => 'Nieuwe titel'])
+        ->call('save')
+        ->assertNotified()
+        ->assertHasNoFormErrors();
+
+    assertDatabaseHas(Project::class, [
+        'id' => $project->id,
+        'title' => 'Nieuwe titel',
+        'slug' => 'oude-titel',
+        'cover_image_path' => 'wordpress/2023/05/keuken.jpg',
+    ]);
+    assertDatabaseHas(ProjectImage::class, [
+        'project_id' => $project->id,
+        'path' => 'wordpress/2023/05/foto.jpg',
+    ]);
+});
+
+test('title and slug are required', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => null,
+            'slug' => null,
+        ])
+        ->call('create')
+        ->assertHasFormErrors([
+            'title' => 'required',
+            'slug' => 'required',
+        ])
+        ->assertNotNotified();
+});
+
+test('the slug must be unique', function () {
+    Project::factory()->create(['slug' => 'bestaand-project']);
+
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => 'Nieuw project',
+            'slug' => 'bestaand-project',
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['slug' => 'unique'])
+        ->assertNotNotified();
+
+    assertDatabaseMissing(Project::class, ['title' => 'Nieuw project']);
+});
+
+test('a project keeps its own slug when edited', function () {
+    $project = Project::factory()->create(['slug' => 'mijn-project']);
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->fillForm(['slug' => 'mijn-project'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+});
