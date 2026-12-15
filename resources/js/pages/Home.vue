@@ -2,8 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import ContactForm from '@/components/ContactForm.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
-import { revealStagger } from '@/lib/reveal';
 import PublicLayout from '@/layouts/PublicLayout.vue';
+import { revealStagger } from '@/lib/reveal';
 import { contact } from '@/routes';
 import { about as aboutPage } from '@/routes/pages';
 import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
@@ -104,7 +104,7 @@ function formatReviewDate(date: string): string {
                 <h2 v-reveal="{ fade: true }" class="font-display text-3xl text-ink sm:text-4xl">Inspiratie begint hier</h2>
 
                 <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    <li v-for="project in projects" :key="project.slug">
+                    <li v-for="(project, index) in projects" :key="project.slug" v-reveal="{ delay: revealStagger(index), fade: true }">
                         <Link :href="portfolioShow.url(project.slug)" class="group block">
                             <div class="aspect-[4/3] overflow-hidden bg-stone">
                                 <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="size-full object-cover transition duration-500 group-hover:scale-105" />

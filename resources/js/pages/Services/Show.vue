@@ -19,10 +19,10 @@ defineProps<{
     <!-- eslint-disable vue/no-v-html -->
     <PublicLayout :title="service.title">
         <section class="bg-sand px-6 py-20 text-center">
-            <Link :href="servicesAudience.url(service.audience.value)" class="font-script text-3xl text-brand hover:text-brand-dark">
+            <Link v-reveal="{ fade: true }" :href="servicesAudience.url(service.audience.value)" class="font-script text-3xl text-brand hover:text-brand-dark">
                 {{ service.audience.label }}
             </Link>
-            <h1 v-reveal="{ fade: true }" class="mt-2 font-display text-4xl text-ink md:text-5xl">{{ service.title }}</h1>
+            <h1 v-reveal="{ delay: 120, fade: true }" class="mt-2 font-display text-4xl text-ink md:text-5xl">{{ service.title }}</h1>
         </section>
 
         <section class="mx-auto grid max-w-6xl gap-12 px-6 py-16 lg:grid-cols-2">

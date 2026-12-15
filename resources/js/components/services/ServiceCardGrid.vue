@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { revealStagger } from '@/lib/reveal';
 import ServiceCardItem from '@/components/services/ServiceCardItem.vue';
+import { revealStagger } from '@/lib/reveal';
 import type { ServiceCard } from '@/types/services';
 
 defineProps<{

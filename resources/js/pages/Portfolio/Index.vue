@@ -2,8 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
-import { revealStagger } from '@/lib/reveal';
 import PublicLayout from '@/layouts/PublicLayout.vue';
+import { revealStagger } from '@/lib/reveal';
 import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
 
 type CategoryOption = {

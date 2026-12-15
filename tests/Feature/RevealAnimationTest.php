@@ -13,29 +13,23 @@ test('the page turns on reveal animations before the first paint unless reduced 
     expect($scriptPosition)->toBeLessThan(strpos($html, '<body'));
 });
 
-test('the headings, steps and card grids of the live site fade in', function (string $file, array $expectedReveals) {
+test('the headings, steps and card grids of the live site fade in', function (string $file, int $headingReveals, int $staggeredReveals) {
     $source = (string) file_get_contents(resource_path("js/{$file}"));
 
-    foreach ($expectedReveals as $reveal) {
-        expect($source)->toContain($reveal);
-    }
+    expect(substr_count($source, 'v-reveal="{ fade: true }"') + substr_count($source, 'v-reveal="{ delay: 120, fade: true }"'))
+        ->toBe($headingReveals)
+        ->and(substr_count($source, 'v-reveal="{ delay: revealStagger(index), fade: true }"'))
+        ->toBe($staggeredReveals);
 })->with([
-    'home section headings' => ['pages/Home.vue', [
-        'v-reveal="{ fade: true }" class="font-script text-3xl text-brand">Over mij</p>',
-        'v-reveal="{ fade: true }" class="font-script text-3xl text-brand">diensten</p>',
-        'v-reveal="{ fade: true }" class="font-script text-3xl text-brand">recensies</p>',
-        'v-reveal="{ fade: true }" class="font-display text-3xl sm:text-4xl">Neem die stap!</h2>',
-    ]],
-    'home cards and reviews' => ['pages/Home.vue', [
-        ':key="service.slug" v-reveal="{ delay: revealStagger(index), fade: true }"',
-        ':key="index" v-reveal="{ delay: revealStagger(index), fade: true }"',
-    ]],
-    'page hero heading' => ['components/pages/PageHero.vue', ['<h1 v-reveal="{ fade: true }"']],
-    'image and text heading' => ['components/pages/ImageTextSection.vue', ['v-reveal="{ fade: true }"', 'v-reveal="{ delay: 120, fade: true }"']],
-    'process steps' => ['components/pages/ProcessSteps.vue', ['v-reveal="{ delay: revealStagger(index), fade: true }"']],
-    'portfolio grid' => ['pages/Portfolio/Index.vue', [':key="project.id" v-reveal="{ delay: revealStagger(index), fade: true }"']],
-    'service card grid' => ['components/services/ServiceCardGrid.vue', ['v-reveal="{ delay: revealStagger(index), fade: true }"']],
-    'service page heading' => ['pages/Services/Show.vue', ['<h1 v-reveal="{ fade: true }"']],
+    'home headings, services, projects and reviews' => ['pages/Home.vue', 8, 3],
+    'page hero heading' => ['components/pages/PageHero.vue', 1, 0],
+    'image and text heading' => ['components/pages/ImageTextSection.vue', 2, 0],
+    'process steps' => ['components/pages/ProcessSteps.vue', 0, 1],
+    'portfolio heading and grid' => ['pages/Portfolio/Index.vue', 2, 1],
+    'service card grid' => ['components/services/ServiceCardGrid.vue', 0, 1],
+    'services heading' => ['pages/Services/Index.vue', 2, 0],
+    'service package heading' => ['pages/Services/Audience.vue', 2, 0],
+    'service page heading' => ['pages/Services/Show.vue', 2, 0],
 ]);
 
 test('staggered reveals step about 120 ms apart and stop growing after six items', function () {
