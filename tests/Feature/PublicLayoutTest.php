@@ -18,7 +18,7 @@ test('public pages render an Inertia page that uses the public layout', function
     'diensten' => ['/diensten', 'Services/Index'],
     'pakketten particulier' => ['/diensten/particulier', 'Services/Audience'],
     'pakketten zakelijk' => ['/diensten/zakelijk', 'Services/Audience'],
-    'contact' => ['/contact', 'Placeholder'],
+    'contact' => ['/contact', 'Contact'],
     'partners' => ['/partners', 'Partners'],
     'magazine' => ['/magazine', 'Magazine'],
 ]);
@@ -31,14 +31,12 @@ test('navigation routes resolve to the expected paths', function () {
         ->and(route('contact', absolute: false))->toBe('/contact');
 });
 
-test('placeholder pages pass their title to the layout', function (string $url, string $title) {
-    $this->get($url)
+test('the contact page is no longer a placeholder', function () {
+    $this->get('/contact')
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Placeholder')
-            ->where('title', $title));
-})->with([
-    ['/contact', 'Contact'],
-]);
+            ->component('Contact')
+            ->missing('title'));
+});
 
 test('services audience only accepts known audiences', function () {
     $this->get('/diensten/onbekend')->assertNotFound();

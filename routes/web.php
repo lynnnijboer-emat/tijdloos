@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\MagazineController;
@@ -26,7 +27,8 @@ Route::get('dienst/{service:slug}', ServiceShowController::class)->name('service
 Route::get('partners', PartnersController::class)->name('partners');
 Route::get('magazine', MagazineController::class)->name('magazine');
 
-Route::inertia('contact', 'Placeholder', ['title' => 'Contact'])->name('contact');
+Route::get('contact', [ContactController::class, 'show'])->name('contact');
+Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('robots.txt', RobotsTxtController::class)->name('robots');
