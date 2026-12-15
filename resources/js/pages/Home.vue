@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
+import { about as aboutPage } from '@/routes/pages';
 import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
 import { index as servicesIndex, show as servicesShow } from '@/routes/services';
 
@@ -53,7 +54,7 @@ defineProps<{
                         <p>Met een combinatie van creativiteit en functionaliteit zorg ik voor een interieur dat niet alleen mooi is, maar ook praktisch en passend bij jouw wensen. Van kleuradvies tot maatwerkoplossingen, altijd met oog voor detail en een nuchtere blik.</p>
                         <p>Ben je benieuwd wat ik voor je kan betekenen? Neem gerust contact op!</p>
                     </div>
-                    <a href="/over-mij" class="mt-8 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Meer over mij </a>
+                    <Link :href="aboutPage.url()" class="mt-8 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Meer over mij </Link>
                 </div>
             </div>
         </section>

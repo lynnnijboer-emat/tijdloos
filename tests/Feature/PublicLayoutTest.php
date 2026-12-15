@@ -19,6 +19,11 @@ test('public pages render an Inertia page that uses the public layout', function
     'pakketten particulier' => ['/diensten/particulier', 'Services/Audience'],
     'pakketten zakelijk' => ['/diensten/zakelijk', 'Services/Audience'],
     'contact' => ['/contact', 'Placeholder'],
+    'over mij' => ['/over-mij', 'Pages/About'],
+    'particulier' => ['/particulier', 'Pages/Individuals'],
+    'zakelijk' => ['/zakelijk', 'Pages/Business'],
+    'werkwijze particulier' => ['/werkwijze-particulier', 'Pages/ProcessIndividuals'],
+    'werkwijze zakelijk' => ['/werkwijze-zakelijk', 'Pages/ProcessBusiness'],
 ]);
 
 test('navigation routes resolve to the expected paths', function () {
@@ -62,9 +67,31 @@ test('the public layout links pages without an Inertia route with a full page lo
         ->not->toContain('<Link :href="item.href"')
         ->not->toContain('<Link :href="child.href"')
         ->not->toContain('<Link :href="link.href"');
+});
 
-    foreach (['/over-mij', '/particulier', '/zakelijk', '/werkwijze-particulier', '/werkwijze-zakelijk'] as $path) {
-        expect(collect(app('router')->getRoutes())->contains(fn ($route) => '/'.ltrim($route->uri(), '/') === $path))
-            ->toBeFalse("{$path} now has a route; link it via Wayfinder instead.");
+test('the static pages are linked via their Wayfinder routes instead of plain paths', function () {
+    $layoutSource = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
+    $homeSource = file_get_contents(resource_path('js/pages/Home.vue'));
+
+    $routePaths = [
+        'pages.about' => '/over-mij',
+        'pages.individuals' => '/particulier',
+        'pages.business' => '/zakelijk',
+        'pages.process.individuals' => '/werkwijze-particulier',
+        'pages.process.business' => '/werkwijze-zakelijk',
+    ];
+
+    foreach ($routePaths as $name => $path) {
+        expect(route($name, absolute: false))->toBe($path)
+            ->and($layoutSource)->not->toContain("'{$path}'")
+            ->and($homeSource)->not->toContain("\"{$path}\"");
     }
+
+    expect($layoutSource)
+        ->toContain('href: about()')
+        ->toContain('href: individuals()')
+        ->toContain('href: business()')
+        ->toContain('href: processIndividuals()')
+        ->toContain('href: processBusiness()')
+        ->and($homeSource)->toContain(':href="aboutPage.url()"');
 });
