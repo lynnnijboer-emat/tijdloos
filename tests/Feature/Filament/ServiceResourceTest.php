@@ -154,3 +154,31 @@ test('expectations and features stay a list of strings after an edit round trip'
         ->and(json_decode($raw->features, true))->toBe(['Eigenschap'])
         ->and($service->fresh()->expectations)->toBeList();
 });
+
+test('editing keeps an imported image path even when the file is missing from the disk', function () {
+    Storage::fake('public');
+    $service = Service::factory()->create(['image_path' => 'wordpress/2023/05/ontbreekt.jpg']);
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm(['title' => 'Nieuwe titel'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($service->fresh()->image_path)->toBe('wordpress/2023/05/ontbreekt.jpg');
+});
+
+test('imported services with long list items and encoded slugs can be saved', function () {
+    $longItem = str_repeat('Lange omschrijving ', 20);
+    $service = Service::factory()->create([
+        'slug' => 'woonkamer-%c3%a9n-keuken',
+        'expectations' => [$longItem],
+    ]);
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm(['title' => 'Nieuwe titel'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($service->fresh()->expectations)->toBe([$longItem])
+        ->and($service->fresh()->slug)->toBe('woonkamer-%c3%a9n-keuken');
+});

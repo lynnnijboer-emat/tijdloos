@@ -28,7 +28,6 @@ class CategoryForm
                     ->label('Slug')
                     ->required()
                     ->maxLength(255)
-                    ->alphaDash()
                     ->unique(ignoreRecord: true),
             ]);
     }

@@ -77,3 +77,14 @@ test('a category can be edited', function () {
         'slug' => 'keukens',
     ]);
 });
+
+test('an imported category with an encoded slug can be saved', function () {
+    $category = Category::factory()->create(['slug' => 'categorie%c3%abn']);
+
+    Livewire::test(EditCategory::class, ['record' => $category->id])
+        ->fillForm(['name' => 'Categorieën'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($category->fresh()->slug)->toBe('categorie%c3%abn');
+});

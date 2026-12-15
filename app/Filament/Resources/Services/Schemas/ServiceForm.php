@@ -38,7 +38,6 @@ class ServiceForm
                             ->label('Slug')
                             ->required()
                             ->maxLength(255)
-                            ->alphaDash()
                             ->unique(ignoreRecord: true),
                         Select::make('audience')
                             ->label('Pakket')
@@ -49,7 +48,8 @@ class ServiceForm
                             ->image()
                             ->disk('public')
                             ->directory('services')
-                            ->visibility('public'),
+                            ->visibility('public')
+                            ->fetchFileInformation(false),
                         RichEditor::make('description')
                             ->label('Beschrijving')
                             ->columnSpanFull(),
@@ -62,8 +62,7 @@ class ServiceForm
                             ->label('Wat je kunt verwachten')
                             ->simple(
                                 TextInput::make('item')
-                                    ->required()
-                                    ->maxLength(255),
+                                    ->required(),
                             )
                             ->addActionLabel('Punt toevoegen')
                             ->reorderable()
@@ -72,8 +71,7 @@ class ServiceForm
                             ->label('Eigenschappen')
                             ->simple(
                                 TextInput::make('item')
-                                    ->required()
-                                    ->maxLength(255),
+                                    ->required(),
                             )
                             ->addActionLabel('Eigenschap toevoegen')
                             ->reorderable()
