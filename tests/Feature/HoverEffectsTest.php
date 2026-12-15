@@ -22,7 +22,7 @@ test('revealed elements keep the colour fade that the reveal transition would ot
 
     expect($css)
         ->toContain('background-color var(--duration-hover) var(--ease-soft)')
-        ->toContain('color var(--duration-hover) var(--ease-soft)')
+        ->toMatch('/\scolor var\(--duration-hover\) var\(--ease-soft\)/')
         ->toContain('border-color var(--duration-hover) var(--ease-soft)');
 });
 
