@@ -22,10 +22,27 @@ type ProjectCard = {
     categories: ProjectCategory[];
 };
 
+type ReviewCard = {
+    author_name: string;
+    rating: number;
+    body: string;
+    reviewed_at: string;
+};
+
 defineProps<{
     services: ServiceCard[];
     projects: ProjectCard[];
+    reviews: ReviewCard[];
+    writeReviewUrl: string;
 }>();
+
+const maxRating = 5;
+
+const reviewDateFormatter = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+
+function formatReviewDate(date: string): string {
+    return reviewDateFormatter.format(new Date(`${date}T00:00:00`));
+}
 </script>
 
 <template>
@@ -101,6 +118,29 @@ defineProps<{
                 </ul>
 
                 <Link :href="portfolioIndex.url()" class="mt-10 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Bekijk het portfolio </Link>
+            </div>
+        </section>
+
+        <!-- Recensies -->
+        <section v-if="reviews.length > 0" class="bg-white">
+            <div class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+                <p class="font-script text-3xl text-brand">recensies</p>
+                <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">Recensies van klanten</h2>
+
+                <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <li v-for="(review, index) in reviews" :key="index" class="flex h-full flex-col border border-stone p-6">
+                        <p class="flex gap-0.5 text-lg" role="img" :aria-label="`${review.rating} van ${maxRating} sterren`">
+                            <span v-for="star in maxRating" :key="star" aria-hidden="true" :class="star <= review.rating ? 'text-brand' : 'text-stone'">&#9733;</span>
+                        </p>
+                        <blockquote class="mt-4 flex-1 leading-relaxed whitespace-pre-line text-ink-soft">{{ review.body }}</blockquote>
+                        <footer class="mt-6 flex flex-wrap items-baseline gap-x-2 text-sm">
+                            <span class="font-semibold text-ink">{{ review.author_name }}</span>
+                            <time :datetime="review.reviewed_at" class="text-ink-soft">{{ formatReviewDate(review.reviewed_at) }}</time>
+                        </footer>
+                    </li>
+                </ul>
+
+                <a v-if="writeReviewUrl" :href="writeReviewUrl" target="_blank" rel="noopener noreferrer" class="mt-10 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Laat een review achter </a>
             </div>
         </section>
 

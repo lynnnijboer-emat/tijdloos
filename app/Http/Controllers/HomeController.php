@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\ServiceAudience;
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\Review;
 use App\Models\Service;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -17,11 +18,18 @@ class HomeController extends Controller
      */
     private const int LatestProjectsCount = 6;
 
+    /**
+     * The maximum number of reviews shown in the "Recensies van klanten" section.
+     */
+    private const int ReviewsCount = 6;
+
     public function __invoke(): Response
     {
         return Inertia::render('Home', [
             'services' => $this->services(),
             'projects' => $this->latestProjects(),
+            'reviews' => $this->reviews(),
+            'writeReviewUrl' => config()->string('services.google_reviews.write_review_url'),
         ]);
     }
 
@@ -41,6 +49,21 @@ class HomeController extends Controller
             ]);
 
         return array_values($services->all());
+    }
+
+    /**
+     * @return list<array{author_name: string, rating: int, body: string, reviewed_at: string}>
+     */
+    private function reviews(): array
+    {
+        $reviews = Review::query()
+            ->visible()
+            ->ordered()
+            ->limit(self::ReviewsCount)
+            ->get()
+            ->map(fn (Review $review): array => $review->toCard());
+
+        return array_values($reviews->all());
     }
 
     /**

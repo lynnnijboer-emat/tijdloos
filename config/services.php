@@ -40,6 +40,10 @@ return [
         'uploads_path' => env('WORDPRESS_UPLOADS_PATH'),
     ],
 
+    'google_reviews' => [
+        'write_review_url' => env('GOOGLE_REVIEW_URL', 'https://g.page/r/Camgmzkh_NnAEAE/review'),
+    ],
+
     'elektramat' => [
         'client_id' => env('ELEKTRAMAT_CLIENT_ID'),
         'client_secret' => env('ELEKTRAMAT_CLIENT_SECRET'),

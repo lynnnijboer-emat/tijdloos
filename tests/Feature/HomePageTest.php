@@ -3,6 +3,7 @@
 use App\Enums\ServiceAudience;
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\Review;
 use App\Models\Service;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +16,7 @@ test('the homepage renders the home component', function () {
             ->component('Home')
             ->where('services', [])
             ->where('projects', [])
+            ->where('reviews', [])
         );
 });
 
@@ -93,4 +95,59 @@ test('the homepage loads project categories without n+1 queries', function () {
         ->filter(fn (array $query) => str_contains($query['query'], 'categories'));
 
     expect($projectQueries)->toHaveCount(1);
+});
+
+test('the homepage shows visible reviews ordered by sort order and date', function () {
+    Review::factory()->create([
+        'author_name' => 'Anne de Vries',
+        'rating' => 5,
+        'body' => 'Fijne samenwerking!',
+        'reviewed_at' => '2025-03-14',
+        'sort_order' => 0,
+    ]);
+    Review::factory()->create(['author_name' => 'Ouder', 'reviewed_at' => '2024-01-01', 'sort_order' => 1]);
+    Review::factory()->create(['author_name' => 'Nieuwer', 'reviewed_at' => '2025-01-01', 'sort_order' => 1]);
+    Review::factory()->hidden()->create(['author_name' => 'Verborgen', 'sort_order' => 0]);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Home')
+            ->has('reviews', 3)
+            ->where('reviews.0', [
+                'author_name' => 'Anne de Vries',
+                'rating' => 5,
+                'body' => 'Fijne samenwerking!',
+                'reviewed_at' => '2025-03-14',
+            ])
+            ->where('reviews.1.author_name', 'Nieuwer')
+            ->where('reviews.2.author_name', 'Ouder')
+        );
+});
+
+test('the homepage shows at most six reviews', function () {
+    Review::factory()->count(8)->create();
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page->has('reviews', 6));
+});
+
+test('the homepage passes no reviews when none are visible', function () {
+    Review::factory()->hidden()->count(2)->create();
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page->where('reviews', []));
+});
+
+test('the homepage passes the configured google review url', function () {
+    config(['services.google_reviews.write_review_url' => 'https://g.page/r/example/review']);
+
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('writeReviewUrl', 'https://g.page/r/example/review')
+        );
+});
+
+test('the google review url defaults to the existing review page', function () {
+    expect(config('services.google_reviews.write_review_url'))
+        ->toBe('https://g.page/r/Camgmzkh_NnAEAE/review');
 });
