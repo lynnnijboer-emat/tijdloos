@@ -89,25 +89,27 @@ test('a project can be created with categories and a gallery', function () {
     $category = Category::factory()->create();
     $undoRepeaterFake = Repeater::fake();
 
-    Livewire::test(CreateProject::class)
-        ->fillForm([
-            'title' => 'Landelijke keuken',
-            'content' => '<p>Een warme keuken.</p>',
-            'cover_image_path' => [UploadedFile::fake()->image('cover.jpg')],
-            'published_at' => '2026-01-01 10:00:00',
-            'categories' => [$category->id],
-            'images' => [
-                ['path' => [UploadedFile::fake()->image('een.jpg')], 'alt' => 'Eerste foto'],
-                ['path' => [UploadedFile::fake()->image('twee.jpg')], 'alt' => 'Tweede foto'],
-            ],
-        ])
-        ->assertSchemaStateSet(['slug' => 'landelijke-keuken'])
-        ->call('create')
-        ->assertNotified()
-        ->assertHasNoFormErrors()
-        ->assertRedirect();
-
-    $undoRepeaterFake();
+    try {
+        Livewire::test(CreateProject::class)
+            ->fillForm([
+                'title' => 'Landelijke keuken',
+                'content' => '<p>Een warme keuken.</p>',
+                'cover_image_path' => [UploadedFile::fake()->image('cover.jpg')],
+                'published_at' => '2026-01-01 10:00:00',
+                'categories' => [$category->id],
+                'images' => [
+                    ['path' => [UploadedFile::fake()->image('een.jpg')], 'alt' => 'Eerste foto'],
+                    ['path' => [UploadedFile::fake()->image('twee.jpg')], 'alt' => 'Tweede foto'],
+                ],
+            ])
+            ->assertSchemaStateSet(['slug' => 'landelijke-keuken'])
+            ->call('create')
+            ->assertNotified()
+            ->assertHasNoFormErrors()
+            ->assertRedirect();
+    } finally {
+        $undoRepeaterFake();
+    }
 
     $project = Project::query()->where('slug', 'landelijke-keuken')->firstOrFail();
 
@@ -174,6 +176,38 @@ test('a project with imported images can be edited', function () {
         'project_id' => $project->id,
         'path' => 'wordpress/2023/05/foto.jpg',
     ]);
+});
+
+test('a manually entered slug is kept when the title changes', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm(['title' => 'Keuken'])
+        ->assertSchemaStateSet(['slug' => 'keuken'])
+        ->fillForm(['slug' => 'landelijke-keuken-ede'])
+        ->fillForm(['title' => 'Keuken Ede'])
+        ->assertSchemaStateSet(['slug' => 'landelijke-keuken-ede']);
+});
+
+test('the slug follows the title while it has not been changed by hand', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm(['title' => 'Keuken'])
+        ->fillForm(['title' => 'Keuken Ede'])
+        ->assertSchemaStateSet(['slug' => 'keuken-ede']);
+});
+
+test('gallery images can be reordered', function () {
+    $project = Project::factory()->create();
+    $first = ProjectImage::factory()->for($project)->create(['path' => 'wordpress/een.jpg', 'sort_order' => 1]);
+    $second = ProjectImage::factory()->for($project)->create(['path' => 'wordpress/twee.jpg', 'sort_order' => 2]);
+    Storage::disk('public')->put('wordpress/een.jpg', 'image');
+    Storage::disk('public')->put('wordpress/twee.jpg', 'image');
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->call('mountAction', 'reorder', ['items' => ["record-{$second->id}", "record-{$first->id}"]], ['schemaComponent' => 'form.images'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($first->fresh()?->sort_order)->toBe(2)
+        ->and($second->fresh()?->sort_order)->toBe(1);
 });
 
 test('title and slug are required', function () {

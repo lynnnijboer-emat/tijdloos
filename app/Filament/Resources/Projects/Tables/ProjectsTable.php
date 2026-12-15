@@ -55,7 +55,10 @@ class ProjectsTable
                     ->trueLabel('Gepubliceerd')
                     ->falseLabel('Concept')
                     ->queries(
-                        true: fn (Builder $query): Builder => $query->whereNotNull('published_at')->where('published_at', '<=', now()),
+                        true: function (Builder $query): Builder {
+                            /** @var Builder<Project> $query */
+                            return $query->published();
+                        },
                         false: fn (Builder $query): Builder => $query->where(
                             fn (Builder $query): Builder => $query->whereNull('published_at')->orWhere('published_at', '>', now()),
                         ),

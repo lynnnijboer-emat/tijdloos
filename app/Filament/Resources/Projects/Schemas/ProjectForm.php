@@ -10,6 +10,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -30,8 +31,12 @@ class ProjectForm
                                 ->required()
                                 ->maxLength(255)
                                 ->live(onBlur: true)
-                                ->afterStateUpdated(function (Set $set, ?string $state, string $operation): void {
+                                ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state, string $operation): void {
                                     if ($operation !== 'create') {
+                                        return;
+                                    }
+
+                                    if (filled($get('slug')) && $get('slug') !== Str::slug($old ?? '')) {
                                         return;
                                     }
 
@@ -58,7 +63,7 @@ class ProjectForm
                     ->schema([
                         DateTimePicker::make('published_at')
                             ->label('Publicatiedatum')
-                            ->helperText('Leeg laten om het project als concept op te slaan.'),
+                            ->helperText('Leeg laten om het project als concept op te slaan. Met een datum in de toekomst wordt het project vanaf dat moment zichtbaar.'),
                         Select::make('categories')
                             ->label('Categorieën')
                             ->relationship('categories', 'name')
