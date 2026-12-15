@@ -19,6 +19,8 @@ test('public pages render an Inertia page that uses the public layout', function
     'pakketten particulier' => ['/diensten/particulier', 'Services/Audience'],
     'pakketten zakelijk' => ['/diensten/zakelijk', 'Services/Audience'],
     'contact' => ['/contact', 'Placeholder'],
+    'partners' => ['/partners', 'Partners'],
+    'magazine' => ['/magazine', 'Magazine'],
 ]);
 
 test('navigation routes resolve to the expected paths', function () {

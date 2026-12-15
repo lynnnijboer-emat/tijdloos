@@ -5,7 +5,7 @@ import { ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from
 import { ref } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
-import { contact, home } from '@/routes';
+import { contact, home, magazine, partners } from '@/routes';
 import { index as portfolioIndex } from '@/routes/portfolio';
 import { audience as servicesAudience } from '@/routes/services';
 
@@ -60,6 +60,8 @@ const footerLinks: PublicNavLink[] = [
     { title: 'Particulier', href: '/particulier' },
     { title: 'Zakelijk', href: '/zakelijk' },
     { title: 'Contact', href: contact() },
+    { title: 'Partners', href: partners() },
+    { title: 'Magazine', href: magazine() },
 ];
 
 const socials = [
