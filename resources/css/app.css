@@ -7,12 +7,102 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme inline {
-    --font-sans:
-        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+/*
+  Huisstijl Tijdloos Thuis: lokaal geserveerde fonts (geen CDN).
+  Poppins, Playfair Display (het "display"-font van de oude site) en Kristi
+  vallen onder de SIL Open Font License 1.1 (licentie staat in de fontbestanden).
+  Futura (Bitstream, commercieel) wordt bewust niet meegeleverd en is alleen
+  een fallback als het lokaal op het apparaat geinstalleerd is.
+*/
+@font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 200;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-200-normal.woff2') format('woff2');
+}
 
+@font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Poppins';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/poppins/poppins-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/playfair-display/playfair-display-400-normal.woff')
+        format('woff');
+}
+
+@font-face {
+    font-family: 'Kristi';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/kristi/kristi-latin-400-normal.woff2') format('woff2');
+}
+
+@theme {
+    --color-brand: #6f4d2e;
+    --color-brand-dark: #543a23;
+    --color-sand: #ebe9e8;
+    --color-stone: #d8d8d8;
+    --color-ink: #242424;
+    --color-ink-soft: #414141;
+
+    --font-sans:
+        'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Playfair Display', Futura, 'Futura BT', serif;
+    --font-script: 'Kristi', cursive;
+}
+
+@theme inline {
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -76,16 +166,6 @@
     ::backdrop,
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
-    }
-}
-
-@layer utilities {
-    body,
-    html {
-        --font-sans:
-            'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
     }
 }
 
