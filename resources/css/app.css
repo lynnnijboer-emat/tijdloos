@@ -100,6 +100,35 @@
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Playfair Display', Futura, 'Futura Md BT', serif;
     --font-script: 'Kristi', cursive;
+
+    /* Soft motion: one easing and duration for every entrance animation. */
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --duration-reveal: 700ms;
+    --reveal-shift: 1.5rem;
+}
+
+/*
+ * Scroll reveal (see resources/js/lib/reveal.ts). Elements are only hidden once the inline
+ * script in app.blade.php has added `reveal-enabled`, which it skips for visitors who prefer
+ * reduced motion, so content stays visible without JavaScript and during SSR.
+ */
+@media (prefers-reduced-motion: no-preference) {
+    html.reveal-enabled [data-reveal] {
+        transition:
+            opacity var(--duration-reveal) var(--ease-soft)
+                var(--reveal-delay, 0ms),
+            translate var(--duration-reveal) var(--ease-soft)
+                var(--reveal-delay, 0ms);
+    }
+
+    html.reveal-enabled [data-reveal]:not([data-revealed]) {
+        opacity: 0;
+        translate: 0 var(--reveal-shift);
+    }
+
+    html.reveal-enabled [data-reveal='fade']:not([data-revealed]) {
+        translate: none;
+    }
 }
 
 @theme inline {

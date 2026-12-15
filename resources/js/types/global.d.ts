@@ -1,3 +1,4 @@
+import type { vReveal } from '@/lib/reveal';
 import type { Auth } from '@/types/auth';
 
 declare global {
@@ -20,5 +21,12 @@ declare module '@inertiajs/core' {
             googleTagId: string | null;
             [key: string]: unknown;
         };
+    }
+}
+
+declare module 'vue' {
+    interface GlobalDirectives {
+        /** Registered in app.ts and ssr.ts. */
+        vReveal: typeof vReveal;
     }
 }

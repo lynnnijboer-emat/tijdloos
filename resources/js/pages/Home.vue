@@ -55,8 +55,8 @@ function formatReviewDate(date: string): string {
             <img src="/images/home/hero.jpg" alt="" fetchpriority="high" class="absolute inset-0 -z-10 size-full object-cover" />
             <div class="absolute inset-0 -z-10 bg-black/55" />
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 pt-40 pb-20 md:flex-row md:items-end md:justify-between lg:px-8">
-                <h1 class="max-w-3xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Creatieve interieurs met een praktische twist</h1>
-                <Link :href="contact.url()" class="inline-flex shrink-0 items-center self-start rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-brand-dark md:self-auto"> Plan een kennismaking </Link>
+                <h1 v-reveal="500" class="max-w-3xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Creatieve interieurs met een praktische twist</h1>
+                <Link v-reveal="{ delay: 1000, fade: true }" :href="contact.url()" class="inline-flex shrink-0 items-center self-start rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-brand-dark md:self-auto"> Plan een kennismaking </Link>
             </div>
         </section>
 

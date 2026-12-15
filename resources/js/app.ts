@@ -5,6 +5,7 @@ import type { App, DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
 import { initializeTheme } from '@/composables/useAppearance';
+import { markRevealReady, vReveal } from '@/lib/reveal';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -52,7 +53,9 @@ createInertiaApp({
 
         initializeSentry(app);
 
+        app.directive('reveal', vReveal);
         app.use(plugin).mount(el);
+        markRevealReady();
     },
     progress: {
         color: '#4B5563',

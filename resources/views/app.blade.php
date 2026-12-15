@@ -19,6 +19,26 @@
             })();
         </script>
 
+        {{-- Turn on scroll reveal animations (resources/js/lib/reveal.ts) before the first paint, unless the
+             visitor prefers reduced motion. If the app has not started within 3 seconds, show everything. --}}
+        <script>
+            (function() {
+                const html = document.documentElement;
+
+                if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+
+                html.classList.add('reveal-enabled');
+
+                window.setTimeout(function() {
+                    if (!html.hasAttribute('data-reveal-ready')) {
+                        html.classList.remove('reveal-enabled');
+                    }
+                }, 3000);
+            })();
+        </script>
+
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
