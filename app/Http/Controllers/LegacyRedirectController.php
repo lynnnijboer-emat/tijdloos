@@ -6,6 +6,7 @@ use App\Enums\ServiceAudience;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -76,7 +77,13 @@ class LegacyRedirectController extends Controller
             'pakket' => ($audience = ServiceAudience::tryFrom($slug)) !== null
                 ? route('services.audience', $audience)
                 : null,
-            'category' => Category::query()->where('slug', $slug)->exists()
+            'category' => Category::query()
+                ->where('slug', $slug)
+                ->whereHas('projects', function (Builder $query): void {
+                    /** @var Builder<Project> $query */
+                    $query->published();
+                })
+                ->exists()
                 ? route('portfolio.index', ['categorie' => $slug])
                 : null,
             default => null,

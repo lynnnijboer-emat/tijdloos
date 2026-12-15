@@ -63,11 +63,21 @@ test('an old package url redirects to the audience page', function (string $audi
 })->with(['particulier', 'zakelijk']);
 
 test('an old category url redirects to the filtered portfolio', function () {
-    Category::factory()->create(['slug' => 'woonkamer']);
+    Category::factory()
+        ->hasAttached(Project::factory())
+        ->create(['slug' => 'woonkamer']);
 
     requestRawUri('/category/woonkamer/')
         ->assertStatus(301)
         ->assertRedirect(route('portfolio.index', ['categorie' => 'woonkamer']));
+});
+
+test('an old category url without published projects gives a 404', function () {
+    Category::factory()
+        ->hasAttached(Project::factory()->state(['published_at' => null]))
+        ->create(['slug' => 'leeg']);
+
+    requestRawUri('/category/leeg/')->assertNotFound();
 });
 
 test('an old standalone service page redirects to the particulier service', function (string $url, string $serviceSlug) {
