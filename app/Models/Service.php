@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Enums\ServiceAudience;
 use Database\Factories\ServiceFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
@@ -23,6 +26,13 @@ class Service extends Model
 {
     /** @use HasFactory<ServiceFactory> */
     use HasFactory;
+
+    /**
+     * Columns needed to render a service card.
+     *
+     * @var list<string>
+     */
+    public const array CARD_COLUMNS = ['id', 'title', 'slug', 'audience', 'image_path', 'sort_order'];
 
     /**
      * @var list<string>
@@ -49,5 +59,38 @@ class Service extends Model
             'expectations' => 'array',
             'features' => 'array',
         ];
+    }
+
+    /**
+     * Public URL of the service image, if any.
+     */
+    public function imageUrl(): ?string
+    {
+        return $this->image_path !== null
+            ? Storage::disk('public')->url($this->image_path)
+            : null;
+    }
+
+    /**
+     * Minimal representation used for service cards.
+     *
+     * @return array{title: string, slug: string, image_url: string|null}
+     */
+    public function toCard(): array
+    {
+        return [
+            'title' => $this->title,
+            'slug' => $this->slug,
+            'image_url' => $this->imageUrl(),
+        ];
+    }
+
+    /**
+     * @param  Builder<Service>  $query
+     */
+    #[Scope]
+    protected function ordered(Builder $query): void
+    {
+        $query->orderBy('sort_order')->orderBy('id');
     }
 }
