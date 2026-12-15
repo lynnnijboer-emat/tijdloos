@@ -16,19 +16,6 @@ beforeEach(function () {
     $disk->put('services/dienst.jpg', fakeImageContents(600, 400));
 });
 
-/**
- * The expected srcset of an image whose variants have the given widths.
- *
- * @param  list<int>  $widths
- */
-function expectedSrcset(string $path, array $widths): string
-{
-    return implode(', ', array_map(
-        fn (int $width): string => Storage::disk('public')->url("variants/{$path}/{$width}.webp")." {$width}w",
-        $widths,
-    ));
-}
-
 test('project pages expose srcsets for the cover and gallery photos', function () {
     $project = Project::factory()->create([
         'slug' => 'woonkamer',

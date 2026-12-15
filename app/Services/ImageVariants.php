@@ -64,10 +64,6 @@ class ImageVariants
         $existingWidths = $force ? [] : $this->widths($path);
         $missingWidths = array_values(array_diff($targetWidths, $existingWidths));
 
-        if ($force) {
-            $filesystem->deleteDirectory($this->directory($path));
-        }
-
         if ($missingWidths === []) {
             return $targetWidths;
         }
@@ -76,6 +72,10 @@ class ImageVariants
 
         if ($image === false) {
             return [];
+        }
+
+        if ($force) {
+            $filesystem->deleteDirectory($this->directory($path));
         }
 
         $image = $this->orient($image, $orientation);
@@ -94,17 +94,7 @@ class ImageVariants
      */
     public function widths(string $path): array
     {
-        $widths = [];
-
-        foreach ($this->filesystem()->files($this->directory($path)) as $file) {
-            if (preg_match('/^(\d+)\.(webp|jpg)$/', basename($file), $matches) === 1) {
-                $widths[] = (int) $matches[1];
-            }
-        }
-
-        sort($widths);
-
-        return $widths;
+        return array_keys($this->variantFiles($path));
     }
 
     /**
@@ -117,11 +107,13 @@ class ImageVariants
         }
 
         $filesystem = $this->filesystem();
+        $candidates = [];
 
-        return implode(', ', array_map(
-            fn (int $width): string => $filesystem->url($this->variantPath($path, $width))." {$width}w",
-            $this->widths($path),
-        ));
+        foreach ($this->variantFiles($path) as $width => $file) {
+            $candidates[] = $filesystem->url($this->encodePath($file))." {$width}w";
+        }
+
+        return implode(', ', $candidates);
     }
 
     /**
@@ -138,6 +130,34 @@ class ImageVariants
     public function directory(string $path): string
     {
         return self::DIRECTORY.'/'.ltrim($path, '/');
+    }
+
+    /**
+     * Variant files of an image keyed by width, smallest first.
+     *
+     * @return array<int, string>
+     */
+    private function variantFiles(string $path): array
+    {
+        $files = [];
+
+        foreach ($this->filesystem()->files($this->directory($path)) as $file) {
+            if (preg_match('/^(\d+)\.(webp|jpg)$/', basename($file), $matches) === 1) {
+                $files[(int) $matches[1]] = $file;
+            }
+        }
+
+        ksort($files);
+
+        return $files;
+    }
+
+    /**
+     * Percent-encode each path segment, so spaces and commas cannot break a `srcset` value.
+     */
+    private function encodePath(string $path): string
+    {
+        return implode('/', array_map(rawurlencode(...), explode('/', $path)));
     }
 
     /**

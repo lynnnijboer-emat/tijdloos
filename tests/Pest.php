@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /*
@@ -56,4 +57,17 @@ function fakeImageContents(int $width, int $height, string $format = 'jpeg'): st
     };
 
     return (string) ob_get_clean();
+}
+
+/**
+ * The expected srcset of an image whose variants have the given widths.
+ *
+ * @param  list<int>  $widths
+ */
+function expectedSrcset(string $path, array $widths): string
+{
+    return implode(', ', array_map(
+        fn (int $width): string => Storage::disk('public')->url("variants/{$path}/{$width}.webp")." {$width}w",
+        $widths,
+    ));
 }

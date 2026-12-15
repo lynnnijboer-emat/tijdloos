@@ -118,3 +118,32 @@ test('variants are generated when a project, project photo or service image is s
 
     $disk->assertExists('variants/projects/nieuwe-omslag.jpg/600.webp');
 });
+
+test('srcset urls are percent-encoded so spaces and commas do not break them', function () {
+    Storage::disk('public')->put('wordpress/keuken nieuw, licht.jpg', fakeImageContents(600, 400));
+    $imageVariants = app(ImageVariants::class);
+
+    $imageVariants->generate('wordpress/keuken nieuw, licht.jpg');
+
+    expect($imageVariants->srcset('wordpress/keuken nieuw, licht.jpg'))->toBe(implode(', ', [
+        Storage::disk('public')->url('variants/wordpress/keuken%20nieuw%2C%20licht.jpg/480.webp').' 480w',
+        Storage::disk('public')->url('variants/wordpress/keuken%20nieuw%2C%20licht.jpg/600.webp').' 600w',
+    ]));
+});
+
+test('srcset points at the variant files that exist, whatever their format', function () {
+    Storage::disk('public')->put('variants/projects/oud.jpg/480.jpg', 'jpeg-variant');
+
+    expect(app(ImageVariants::class)->srcset('projects/oud.jpg'))
+        ->toBe(Storage::disk('public')->url('variants/projects/oud.jpg/480.jpg').' 480w');
+});
+
+test('forcing keeps existing variants when the original cannot be decoded', function () {
+    $disk = Storage::disk('public');
+    $disk->put('projects/kapot.jpg', substr(fakeImageContents(600, 400), 0, 400));
+    $disk->put('variants/projects/kapot.jpg/480.webp', 'bestaand');
+
+    app(ImageVariants::class)->generate('projects/kapot.jpg', force: true);
+
+    $disk->assertExists('variants/projects/kapot.jpg/480.webp');
+});
