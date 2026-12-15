@@ -2,9 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Models\User;
-use DutchCodingCompany\FilamentSocialite\FilamentSocialitePlugin;
-use DutchCodingCompany\FilamentSocialite\Provider as SocialiteProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,7 +10,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -62,24 +58,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ])
-            ->plugin(
-                FilamentSocialitePlugin::make()
-                    ->providers([
-                        SocialiteProvider::make('elektramat')
-                            ->label(__('Log in with Elektramat SSO'))
-                            ->icon('heroicon-o-key')
-                            ->color('primary')
-                            ->outlined(false),
-                    ])
-                    ->registration(true)
-                    ->domainAllowList(['emat.nl'])
-                    ->showDivider(false)
-                    ->userModelClass(User::class),
-            )
-            ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn (): string => view('filament.auth.sso-primary')->render(),
-            );
+            ]);
     }
 }

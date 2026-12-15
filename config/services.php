@@ -53,11 +53,4 @@ return [
         'id' => env('GOOGLE_TAG_ID'),
     ],
 
-    'elektramat' => [
-        'client_id' => env('ELEKTRAMAT_CLIENT_ID'),
-        'client_secret' => env('ELEKTRAMAT_CLIENT_SECRET'),
-        'redirect' => env('ELEKTRAMAT_REDIRECT_URI'),
-        'base_url' => env('ELEKTRAMAT_BASE_URL'),
-    ],
-
 ];
