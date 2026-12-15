@@ -2,7 +2,9 @@
 
 namespace App\Enums;
 
-enum ServiceAudience: string
+use Filament\Support\Contracts\HasLabel;
+
+enum ServiceAudience: string implements HasLabel
 {
     case Private = 'particulier';
     case Business = 'zakelijk';
@@ -13,5 +15,10 @@ enum ServiceAudience: string
             self::Private => 'Particulier',
             self::Business => 'Zakelijk',
         };
+    }
+
+    public function getLabel(): string
+    {
+        return $this->label();
     }
 }
