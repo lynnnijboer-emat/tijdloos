@@ -101,9 +101,11 @@
     --font-display: 'Playfair Display', Futura, 'Futura Md BT', serif;
     --font-script: 'Kristi', cursive;
 
-    /* Soft motion: one easing and duration for every entrance animation. */
+    /* Soft motion: one easing for every animation, durations per kind of animation. */
     --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
     --duration-reveal: 700ms;
+    --duration-hover: 300ms;
+    --duration-zoom: 700ms;
     --reveal-shift: 1.5rem;
 }
 
@@ -118,7 +120,10 @@
             opacity var(--duration-reveal) var(--ease-soft)
                 var(--reveal-delay, 0ms),
             translate var(--duration-reveal) var(--ease-soft)
-                var(--reveal-delay, 0ms);
+                var(--reveal-delay, 0ms),
+            color var(--duration-hover) var(--ease-soft),
+            background-color var(--duration-hover) var(--ease-soft),
+            border-color var(--duration-hover) var(--ease-soft);
     }
 
     html.reveal-enabled [data-reveal]:not([data-revealed]) {
