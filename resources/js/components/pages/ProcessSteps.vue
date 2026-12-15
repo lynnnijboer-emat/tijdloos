@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { revealStagger } from '@/lib/reveal';
 import type { ProcessStep } from '@/types/pages';
 
 defineProps<{
@@ -11,6 +12,7 @@ defineProps<{
         <li
             v-for="(step, index) in steps"
             :key="index"
+            v-reveal="{ delay: revealStagger(index), fade: true }"
             class="relative flex gap-6"
         >
             <span aria-hidden="true" class="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-brand font-display text-lg text-white">

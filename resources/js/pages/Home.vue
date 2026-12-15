@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import ContactForm from '@/components/ContactForm.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
+import { revealStagger } from '@/lib/reveal';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { about as aboutPage } from '@/routes/pages';
@@ -65,8 +66,8 @@ function formatReviewDate(date: string): string {
             <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 lg:px-8 lg:py-28">
                 <img src="/images/home/over-mij.jpg" alt="Mirel" width="768" height="1024" loading="lazy" class="mx-auto w-full max-w-md rounded-sm object-cover shadow-sm" />
                 <div class="text-ink-soft">
-                    <p class="font-script text-3xl text-brand">Over mij</p>
-                    <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">Hey, leuk dat je er bent!</h2>
+                    <p v-reveal="{ fade: true }" class="font-script text-3xl text-brand">Over mij</p>
+                    <h2 v-reveal="{ delay: 120, fade: true }" class="mt-2 font-display text-3xl text-ink sm:text-4xl">Hey, leuk dat je er bent!</h2>
                     <div class="mt-6 space-y-4 leading-relaxed">
                         <p>Ben jij op zoek naar een nieuw interieur of het perfecte meubelstuk?</p>
                         <p>Of je nu particulier bent of als interieurbouwer een doordacht ontwerp nodig hebt, ik help je graag!</p>
@@ -81,11 +82,11 @@ function formatReviewDate(date: string): string {
         <!-- Diensten -->
         <section class="bg-white">
             <div class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
-                <p class="font-script text-3xl text-brand">diensten</p>
-                <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">Mijn diensten</h2>
+                <p v-reveal="{ fade: true }" class="font-script text-3xl text-brand">diensten</p>
+                <h2 v-reveal="{ delay: 120, fade: true }" class="mt-2 font-display text-3xl text-ink sm:text-4xl">Mijn diensten</h2>
 
                 <ul v-if="services.length > 0" class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <li v-for="service in services" :key="service.slug">
+                    <li v-for="(service, index) in services" :key="service.slug" v-reveal="{ delay: revealStagger(index), fade: true }">
                         <Link :href="servicesShow.url(service.slug)" class="group flex h-full items-center justify-between gap-4 border border-stone px-6 py-5 text-lg text-ink transition hover:border-brand hover:text-brand">
                             <span>{{ service.title }}</span>
                             <span aria-hidden="true" class="transition group-hover:translate-x-1"> &rarr; </span>
@@ -100,7 +101,7 @@ function formatReviewDate(date: string): string {
         <!-- Inspiratie -->
         <section v-if="projects.length > 0" class="bg-sand">
             <div class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
-                <h2 class="font-display text-3xl text-ink sm:text-4xl">Inspiratie begint hier</h2>
+                <h2 v-reveal="{ fade: true }" class="font-display text-3xl text-ink sm:text-4xl">Inspiratie begint hier</h2>
 
                 <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <li v-for="project in projects" :key="project.slug">
@@ -127,11 +128,11 @@ function formatReviewDate(date: string): string {
         <!-- Recensies -->
         <section v-if="reviews.length > 0" class="bg-white">
             <div class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
-                <p class="font-script text-3xl text-brand">recensies</p>
-                <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">Recensies van klanten</h2>
+                <p v-reveal="{ fade: true }" class="font-script text-3xl text-brand">recensies</p>
+                <h2 v-reveal="{ delay: 120, fade: true }" class="mt-2 font-display text-3xl text-ink sm:text-4xl">Recensies van klanten</h2>
 
                 <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    <li v-for="(review, index) in reviews" :key="index" class="flex h-full flex-col border border-stone p-6">
+                    <li v-for="(review, index) in reviews" :key="index" v-reveal="{ delay: revealStagger(index), fade: true }" class="flex h-full flex-col border border-stone p-6">
                         <p class="flex gap-0.5 text-lg" role="img" :aria-label="`${review.rating} van ${maxReviewRating} sterren`">
                             <span v-for="star in maxReviewRating" :key="star" aria-hidden="true" :class="star <= review.rating ? 'text-brand' : 'text-stone'">&#9733;</span>
                         </p>
@@ -151,7 +152,7 @@ function formatReviewDate(date: string): string {
         <section class="bg-brand text-white">
             <div class="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-2 lg:px-8">
                 <div class="max-w-2xl">
-                    <h2 class="font-display text-3xl sm:text-4xl">Neem die stap!</h2>
+                    <h2 v-reveal="{ fade: true }" class="font-display text-3xl sm:text-4xl">Neem die stap!</h2>
                     <p class="mt-4 leading-relaxed text-white/85">Met een combinatie van creativiteit en functionaliteit zorg ik voor een interieur dat niet alleen mooi is, maar ook praktisch en passend bij jouw wensen. Van kleuradvies tot maatwerkoplossingen, altijd met oog voor detail en een nuchtere blik.</p>
                 </div>
                 <ContactForm tone="dark" />

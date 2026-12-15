@@ -9,6 +9,20 @@ import type { Directive } from 'vue';
 export type RevealOptions =
     number | { delay?: number; fade?: boolean } | undefined;
 
+/** Milliseconds between the items of a staggered group. */
+const STAGGER_STEP = 120;
+
+/** Items from this position on share the last delay, so long grids do not feel slow. */
+const STAGGER_LIMIT = 6;
+
+/**
+ * The reveal delay for the item at `index` in a staggered group, such as a card grid:
+ * `v-reveal="{ delay: revealStagger(index), fade: true }"`.
+ */
+export function revealStagger(index: number): number {
+    return Math.min(Math.max(0, index), STAGGER_LIMIT - 1) * STAGGER_STEP;
+}
+
 /** Part of the element that must be visible before it reveals. */
 const VISIBLE_THRESHOLD = 0.15;
 
