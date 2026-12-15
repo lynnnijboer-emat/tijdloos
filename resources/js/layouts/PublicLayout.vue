@@ -6,6 +6,8 @@ import { ref } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
 import { contact, home, magazine, partners } from '@/routes';
+import { about, business, individuals } from '@/routes/pages';
+import { business as processBusiness, individuals as processIndividuals } from '@/routes/pages/process';
 import { index as portfolioIndex } from '@/routes/portfolio';
 import { audience as servicesAudience } from '@/routes/services';
 
@@ -27,12 +29,12 @@ const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
 const navigation: PublicNavItem[] = [
     { title: 'Home', href: home() },
     { title: 'Portfolio', href: portfolioIndex() },
-    { title: 'Over mij', href: '/over-mij' },
+    { title: 'Over mij', href: about() },
     {
         title: 'Particulier',
-        href: '/particulier',
+        href: individuals(),
         children: [
-            { title: 'Werkwijze', href: '/werkwijze-particulier' },
+            { title: 'Werkwijze', href: processIndividuals() },
             {
                 title: 'Pakketten',
                 href: servicesAudience({ audience: 'particulier' }),
@@ -41,9 +43,9 @@ const navigation: PublicNavItem[] = [
     },
     {
         title: 'Zakelijk',
-        href: '/zakelijk',
+        href: business(),
         children: [
-            { title: 'Werkwijze', href: '/werkwijze-zakelijk' },
+            { title: 'Werkwijze', href: processBusiness() },
             {
                 title: 'Pakketten',
                 href: servicesAudience({ audience: 'zakelijk' }),
@@ -56,9 +58,9 @@ const navigation: PublicNavItem[] = [
 const footerLinks: PublicNavLink[] = [
     { title: 'Home', href: home() },
     { title: 'Portfolio', href: portfolioIndex() },
-    { title: 'Over mij', href: '/over-mij' },
-    { title: 'Particulier', href: '/particulier' },
-    { title: 'Zakelijk', href: '/zakelijk' },
+    { title: 'Over mij', href: about() },
+    { title: 'Particulier', href: individuals() },
+    { title: 'Zakelijk', href: business() },
     { title: 'Contact', href: contact() },
     { title: 'Partners', href: partners() },
     { title: 'Magazine', href: magazine() },

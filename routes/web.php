@@ -33,6 +33,12 @@ Route::post('contact', [ContactController::class, 'store'])->middleware('throttl
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('robots.txt', RobotsTxtController::class)->name('robots');
 
+Route::inertia('over-mij', 'Pages/About')->name('pages.about');
+Route::inertia('particulier', 'Pages/Individuals')->name('pages.individuals');
+Route::inertia('zakelijk', 'Pages/Business')->name('pages.business');
+Route::inertia('werkwijze-particulier', 'Pages/ProcessIndividuals')->name('pages.process.individuals');
+Route::inertia('werkwijze-zakelijk', 'Pages/ProcessBusiness')->name('pages.process.business');
+
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });
