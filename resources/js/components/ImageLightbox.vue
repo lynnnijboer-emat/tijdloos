@@ -18,6 +18,7 @@ const activeIndex = defineModel<number | null>('index', { required: true });
 const dialog = ref<HTMLElement | null>(null);
 const closeButton = ref<HTMLButtonElement | null>(null);
 let previouslyFocused: HTMLElement | null = null;
+let previousBodyOverflow = '';
 
 const activeImage = computed<LightboxImage | null>(() => (activeIndex.value === null ? null : (props.images[activeIndex.value] ?? null)));
 const hasMultiple = computed(() => props.images.length > 1);
@@ -82,6 +83,7 @@ watch(
     async (isOpen) => {
         if (isOpen) {
             previouslyFocused = document.activeElement as HTMLElement | null;
+            previousBodyOverflow = document.body.style.overflow;
             document.body.style.overflow = 'hidden';
             await nextTick();
             closeButton.value?.focus();
@@ -89,14 +91,16 @@ watch(
             return;
         }
 
-        document.body.style.overflow = '';
+        document.body.style.overflow = previousBodyOverflow;
         previouslyFocused?.focus();
         previouslyFocused = null;
     },
 );
 
 onBeforeUnmount(() => {
-    document.body.style.overflow = '';
+    if (activeIndex.value !== null) {
+        document.body.style.overflow = previousBodyOverflow;
+    }
 });
 </script>
 
@@ -107,8 +111,9 @@ onBeforeUnmount(() => {
             ref="dialog"
             role="dialog"
             aria-modal="true"
+            tabindex="-1"
             :aria-label="label"
-            class="bg-ink/95 fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-10"
+            class="bg-ink/95 fixed inset-0 outline-none z-50 flex items-center justify-center p-4 sm:p-10"
             @keydown="onKeydown"
             @click.self="close"
         >

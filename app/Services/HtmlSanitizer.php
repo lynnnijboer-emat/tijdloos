@@ -69,21 +69,35 @@ class HtmlSanitizer
                 continue;
             }
 
-            if (in_array($name, self::URL_ATTRIBUTES, true) && $this->isUnsafeUrl($attribute->value)) {
+            if (in_array($name, self::URL_ATTRIBUTES, true) && $this->isUnsafeUrl($attribute->value, in_array($name, ['src', 'srcset'], true))) {
                 $element->removeAttribute($attribute->name);
             }
         }
 
         if ($element->localName === 'a' && Str::lower((string) $element->getAttribute('target')) === '_blank') {
-            $element->setAttribute('rel', 'noopener noreferrer');
+            $relTokens = preg_split('/\s+/', Str::lower(trim((string) $element->getAttribute('rel'))), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+            $element->setAttribute('rel', implode(' ', array_unique([...$relTokens, 'noopener', 'noreferrer'])));
         }
     }
 
-    private function isUnsafeUrl(string $value): bool
+    /**
+     * Inline raster images (data:image/...) are only allowed where they are loaded as an image.
+     */
+    private function isUnsafeUrl(string $value, bool $isImageSource): bool
     {
         $normalized = Str::lower((string) preg_replace('/[\x00-\x20]+/', '', html_entity_decode($value)));
 
-        return Str::startsWith($normalized, ['javascript:', 'vbscript:', 'data:'])
-            && ! Str::startsWith($normalized, 'data:image/');
+        if (Str::startsWith($normalized, ['javascript:', 'vbscript:'])) {
+            return true;
+        }
+
+        if (! Str::startsWith($normalized, 'data:')) {
+            return false;
+        }
+
+        return ! $isImageSource
+            || ! Str::startsWith($normalized, 'data:image/')
+            || Str::startsWith($normalized, 'data:image/svg');
     }
 }
