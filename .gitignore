@@ -38,3 +38,8 @@ npm-debug.log*
 
 # SQLite (created by default Laravel scaffolding, not used)
 /database/database.sqlite
+
+# DDEV-generated files (DDEV's own .ddev/.gitignore ignores itself and only exists after `ddev start`)
+/.ddev/.dbimageBuild
+/.ddev/.webimageBuild
+/.ddev/.ddev-docker-compose-*.yaml
