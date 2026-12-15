@@ -138,30 +138,13 @@ function toggleMobileSubmenu(title: string): void {
 
         <header class="relative z-40 bg-brand text-white">
             <div class="mx-auto flex h-24 max-w-7xl items-center justify-between px-6">
-                <Link
-                    :href="home()"
-                    class="shrink-0"
-                    aria-label="Tijdloos Thuis - home"
-                >
-                    <img
-                        src="/images/logo.png"
-                        alt="Tijdloos Thuis"
-                        class="h-20 w-auto"
-                        width="300"
-                        height="278"
-                    />
+                <Link :href="home()" class="shrink-0" aria-label="Tijdloos Thuis - home">
+                    <img src="/images/logo.png" alt="Tijdloos Thuis" class="h-20 w-auto" width="300" height="278" />
                 </Link>
 
                 <nav aria-label="Hoofdmenu" class="hidden lg:block">
                     <ul class="flex items-center gap-1">
-                        <li
-                            v-for="item in navigation"
-                            :key="item.title"
-                            class="group relative"
-                            @mouseleave="openDesktopSubmenu = null"
-                            @focusout="closeDesktopSubmenuOnFocusOut"
-                            @keydown.esc="openDesktopSubmenu = null"
-                        >
+                        <li v-for="item in navigation" :key="item.title" class="group relative" @mouseleave="openDesktopSubmenu = null" @focusout="closeDesktopSubmenuOnFocusOut" @keydown.esc="openDesktopSubmenu = null">
                             <div class="flex items-center">
                                 <component
                                     :is="linkTag(item.href)"
@@ -173,29 +156,14 @@ function toggleMobileSubmenu(title: string): void {
                                 >
                                     {{ item.title }}
                                 </component>
-                                <button
-                                    v-if="item.children"
-                                    type="button"
-                                    class="-ml-2 rounded p-1 transition hover:text-sand"
-                                    :aria-expanded="openDesktopSubmenu === item.title"
-                                    :aria-label="`Submenu ${item.title}`"
-                                    @click="toggleDesktopSubmenu(item.title)"
-                                >
+                                <button v-if="item.children" type="button" class="-ml-2 rounded p-1 transition hover:text-sand" :aria-expanded="openDesktopSubmenu === item.title" :aria-label="`Submenu ${item.title}`" @click="toggleDesktopSubmenu(item.title)">
                                     <ChevronDown class="size-4" />
                                 </button>
                             </div>
 
-                            <ul
-                                v-if="item.children"
-                                class="absolute top-full left-0 min-w-48 rounded-b bg-white py-2 text-ink shadow-lg group-focus-within:block group-hover:block"
-                                :class="openDesktopSubmenu === item.title ? 'block' : 'hidden'"
-                            >
+                            <ul v-if="item.children" class="absolute top-full left-0 min-w-48 rounded-b bg-white py-2 text-ink shadow-lg group-focus-within:block group-hover:block" :class="openDesktopSubmenu === item.title ? 'block' : 'hidden'">
                                 <li v-for="child in item.children" :key="child.title">
-                                    <component
-                                        :is="linkTag(child.href)"
-                                        :href="toUrl(child.href)"
-                                        class="block px-4 py-2 text-sm transition hover:bg-sand hover:text-brand"
-                                    >
+                                    <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-4 py-2 text-sm transition hover:bg-sand hover:text-brand">
                                         {{ child.title }}
                                     </component>
                                 </li>
@@ -204,48 +172,20 @@ function toggleMobileSubmenu(title: string): void {
                     </ul>
                 </nav>
 
-                <button
-                    type="button"
-                    class="rounded p-2 lg:hidden"
-                    :aria-expanded="isMobileMenuOpen"
-                    aria-controls="mobile-menu"
-                    :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'"
-                    @click="isMobileMenuOpen = !isMobileMenuOpen"
-                >
+                <button type="button" class="rounded p-2 lg:hidden" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu" :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'" @click="isMobileMenuOpen = !isMobileMenuOpen">
                     <X v-if="isMobileMenuOpen" class="size-7" />
                     <Menu v-else class="size-7" />
                 </button>
             </div>
 
-            <nav
-                v-show="isMobileMenuOpen"
-                id="mobile-menu"
-                aria-label="Mobiel menu"
-                class="border-t border-white/20 bg-brand-dark lg:hidden"
-            >
+            <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="border-t border-white/20 bg-brand-dark lg:hidden">
                 <ul class="px-6 py-4">
-                    <li
-                        v-for="item in navigation"
-                        :key="item.title"
-                        class="border-b border-white/10 last:border-b-0"
-                    >
+                    <li v-for="item in navigation" :key="item.title" class="border-b border-white/10 last:border-b-0">
                         <div class="flex items-center justify-between">
-                            <component
-                                :is="linkTag(item.href)"
-                                :href="toUrl(item.href)"
-                                class="block flex-1 py-3 tracking-wide uppercase"
-                                :class="{ 'text-sand': isActive(item) }"
-                            >
+                            <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block flex-1 py-3 tracking-wide uppercase" :class="{ 'text-sand': isActive(item) }">
                                 {{ item.title }}
                             </component>
-                            <button
-                                v-if="item.children"
-                                type="button"
-                                class="p-3"
-                                :aria-expanded="openMobileSubmenus.includes(item.title)"
-                                :aria-label="`Submenu ${item.title}`"
-                                @click="toggleMobileSubmenu(item.title)"
-                            >
+                            <button v-if="item.children" type="button" class="p-3" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
                                 <ChevronDown
                                     class="size-5 transition"
                                     :class="{
@@ -254,17 +194,9 @@ function toggleMobileSubmenu(title: string): void {
                                 />
                             </button>
                         </div>
-                        <ul
-                            v-if="item.children"
-                            v-show="openMobileSubmenus.includes(item.title)"
-                            class="pb-3 pl-4"
-                        >
+                        <ul v-if="item.children" v-show="openMobileSubmenus.includes(item.title)" class="pb-3 pl-4">
                             <li v-for="child in item.children" :key="child.title">
-                                <component
-                                    :is="linkTag(child.href)"
-                                    :href="toUrl(child.href)"
-                                    class="block py-2 text-sm text-white/90"
-                                >
+                                <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block py-2 text-sm text-white/90">
                                     {{ child.title }}
                                 </component>
                             </li>
@@ -302,11 +234,7 @@ function toggleMobileSubmenu(title: string): void {
                     <h2 class="font-display text-lg font-semibold">Onze pagina's</h2>
                     <ul class="mt-4 space-y-2 text-sm text-white/80">
                         <li v-for="link in footerLinks" :key="link.title">
-                            <component
-                                :is="linkTag(link.href)"
-                                :href="toUrl(link.href)"
-                                class="transition hover:text-white"
-                            >
+                            <component :is="linkTag(link.href)" :href="toUrl(link.href)" class="transition hover:text-white">
                                 {{ link.title }}
                             </component>
                         </li>
@@ -317,13 +245,7 @@ function toggleMobileSubmenu(title: string): void {
                     <h2 class="font-display text-lg font-semibold">Socials</h2>
                     <ul class="mt-4 flex gap-3">
                         <li v-for="social in socials" :key="social.title">
-                            <a
-                                :href="social.href"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                :aria-label="social.title"
-                                class="flex size-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-brand"
-                            >
+                            <a :href="social.href" target="_blank" rel="noopener noreferrer" :aria-label="social.title" class="flex size-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-brand">
                                 <component :is="social.icon" class="size-5" />
                             </a>
                         </li>
@@ -334,12 +256,7 @@ function toggleMobileSubmenu(title: string): void {
             <div class="border-t border-white/10">
                 <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 py-6 pr-24 pl-6 text-xs text-white/60 sm:pr-6">
                     <p>&copy; {{ currentYear }} Tijdloos Thuis</p>
-                    <button
-                        v-if="page.props.googleTagId"
-                        type="button"
-                        class="underline-offset-2 transition hover:text-white hover:underline"
-                        @click="openCookieSettings"
-                    >Cookie-instellingen</button>
+                    <button v-if="page.props.googleTagId" type="button" class="underline-offset-2 transition hover:text-white hover:underline" @click="openCookieSettings">Cookie-instellingen</button>
                 </div>
             </div>
         </footer>
