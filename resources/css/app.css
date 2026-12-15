@@ -250,3 +250,15 @@
         @apply bg-background text-foreground;
     }
 }
+
+@theme {
+    --color-brand: #6f4d2e;
+    --color-brand-dark: #543a23;
+    --color-sand: #ebe9e8;
+    --color-stone: #d8d8d8;
+    --color-ink: #242424;
+    --color-ink-soft: #414141;
+
+    --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    --font-script: 'Kristi', cursive;
+}
