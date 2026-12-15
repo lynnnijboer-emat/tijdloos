@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
+import PublicLayout from '@/layouts/PublicLayout.vue';
+import type { ServiceAudienceOption, ServiceCard } from '@/types/services';
+
+defineProps<{
+    audience: ServiceAudienceOption;
+    services: ServiceCard[];
+}>();
+</script>
+
+<template>
+    <PublicLayout :title="`Pakket ${audience.label}`">
+        <section class="bg-sand px-6 py-20 text-center">
+            <p class="font-script text-brand text-3xl">Pakket</p>
+            <h1 class="font-display text-ink mt-2 text-4xl md:text-5xl">{{ audience.label }}</h1>
+        </section>
+
+        <section class="mx-auto max-w-6xl px-6 py-16">
+            <ServiceCardGrid :services="services" />
+        </section>
+    </PublicLayout>
+</template>
