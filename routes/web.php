@@ -1,11 +1,12 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProjectIndexController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
-Route::inertia('portfolio', 'Placeholder', ['title' => 'Portfolio'])->name('portfolio.index');
+Route::get('portfolio', ProjectIndexController::class)->name('portfolio.index');
 Route::inertia('diensten/{audience}', 'Placeholder', ['title' => 'Pakketten'])
     ->whereIn('audience', ['particulier', 'zakelijk'])
     ->name('services.audience');
