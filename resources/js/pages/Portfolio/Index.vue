@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { index as portfolioIndex } from '@/routes/portfolio';
+import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
 
 type CategoryOption = {
     name: string;
@@ -47,7 +47,7 @@ function filterHref(categorySlug: string | null): string {
 }
 
 function projectHref(slug: string): string {
-    return `/portfolio/${slug}`;
+    return portfolioShow.url(slug);
 }
 
 /**
@@ -65,54 +65,30 @@ function filterButtonClass(isActive: boolean): string {
     <PublicLayout title="Portfolio">
         <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
             <header class="mb-10 text-center">
-                <p class="font-script text-brand text-3xl">Ons werk</p>
-                <h1 class="font-display text-ink text-4xl sm:text-5xl">Portfolio</h1>
+                <p class="font-script text-3xl text-brand">Ons werk</p>
+                <h1 class="font-display text-4xl text-ink sm:text-5xl">Portfolio</h1>
             </header>
 
-            <nav
-                v-if="categories.length > 0"
-                aria-label="Filter op categorie"
-                class="mb-10 flex flex-wrap justify-center gap-2"
-            >
-                <Link
-                    :href="filterHref(null)"
-                    v-bind="filterVisitOptions"
-                    class="rounded-full border px-5 py-2 text-sm transition-colors"
-                    :class="filterButtonClass(activeCategory === null)"
-                    :aria-current="activeCategory === null ? 'page' : undefined"
-                > Alle </Link>
-                <Link
-                    v-for="category in categories"
-                    :key="category.slug"
-                    :href="filterHref(category.slug)"
-                    v-bind="filterVisitOptions"
-                    class="rounded-full border px-5 py-2 text-sm transition-colors"
-                    :class="filterButtonClass(activeCategory === category.slug)"
-                    :aria-current="activeCategory === category.slug ? 'page' : undefined"
-                >
+            <nav v-if="categories.length > 0" aria-label="Filter op categorie" class="mb-10 flex flex-wrap justify-center gap-2">
+                <Link :href="filterHref(null)" v-bind="filterVisitOptions" class="rounded-full border px-5 py-2 text-sm transition-colors" :class="filterButtonClass(activeCategory === null)" :aria-current="activeCategory === null ? 'page' : undefined"> Alle </Link>
+                <Link v-for="category in categories" :key="category.slug" :href="filterHref(category.slug)" v-bind="filterVisitOptions" class="rounded-full border px-5 py-2 text-sm transition-colors" :class="filterButtonClass(activeCategory === category.slug)" :aria-current="activeCategory === category.slug ? 'page' : undefined">
                     {{ category.name }}
                 </Link>
             </nav>
 
-            <p v-if="projects.data.length === 0" class="text-ink-soft text-center">Er zijn nog geen projecten om te tonen.</p>
+            <p v-if="projects.data.length === 0" class="text-center text-ink-soft">Er zijn nog geen projecten om te tonen.</p>
 
             <ul v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 <li v-for="project in projects.data" :key="project.id">
-                    <Link :href="projectHref(project.slug)" class="group bg-sand block overflow-hidden">
-                        <div class="bg-stone aspect-[4/3] overflow-hidden">
-                            <img
-                                v-if="project.cover_image_url"
-                                :src="project.cover_image_url"
-                                :alt="project.title"
-                                loading="lazy"
-                                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
+                    <Link :href="projectHref(project.slug)" class="group block overflow-hidden bg-sand">
+                        <div class="aspect-[4/3] overflow-hidden bg-stone">
+                            <img v-if="project.cover_image_url" :src="project.cover_image_url" :alt="project.title" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                         </div>
                         <div class="p-5">
-                            <h2 class="font-display text-ink group-hover:text-brand text-xl">
+                            <h2 class="font-display text-xl text-ink group-hover:text-brand">
                                 {{ project.title }}
                             </h2>
-                            <p v-if="project.categories.length > 0" class="text-ink-soft mt-2 text-sm">
+                            <p v-if="project.categories.length > 0" class="mt-2 text-sm text-ink-soft">
                                 {{ project.categories.map((category) => category.name).join(', ') }}
                             </p>
                         </div>
@@ -120,36 +96,17 @@ function filterButtonClass(isActive: boolean): string {
                 </li>
             </ul>
 
-            <nav
-                v-if="projects.last_page > 1"
-                aria-label="Paginering"
-                class="mt-12 flex flex-wrap justify-center gap-2"
-            >
-                <Link
-                    v-if="projects.prev_page_url"
-                    :href="projects.prev_page_url"
-                    class="min-w-10 rounded border px-3 py-2 text-center text-sm"
-                    :class="filterButtonClass(false)"
-                > ‹ Vorige </Link>
+            <nav v-if="projects.last_page > 1" aria-label="Paginering" class="mt-12 flex flex-wrap justify-center gap-2">
+                <Link v-if="projects.prev_page_url" :href="projects.prev_page_url" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(false)"> ‹ Vorige </Link>
                 <template v-for="(link, linkIndex) in numberedPageLinks" :key="`${linkIndex}-${link.label}`">
-                    <Link
-                        v-if="link.url"
-                        :href="link.url"
-                        class="min-w-10 rounded border px-3 py-2 text-center text-sm"
-                        :class="filterButtonClass(link.active)"
-                    >
+                    <Link v-if="link.url" :href="link.url" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(link.active)">
                         {{ link.label }}
                     </Link>
-                    <span v-else class="border-stone text-stone min-w-10 rounded border px-3 py-2 text-center text-sm">
+                    <span v-else class="min-w-10 rounded border border-stone px-3 py-2 text-center text-sm text-stone">
                         {{ link.label }}
                     </span>
                 </template>
-                <Link
-                    v-if="projects.next_page_url"
-                    :href="projects.next_page_url"
-                    class="min-w-10 rounded border px-3 py-2 text-center text-sm"
-                    :class="filterButtonClass(false)"
-                > Volgende › </Link>
+                <Link v-if="projects.next_page_url" :href="projects.next_page_url" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(false)"> Volgende › </Link>
             </nav>
         </section>
     </PublicLayout>

@@ -55,7 +55,7 @@ test('the description is sanitized', function () {
     $this->get(route('services.show', $service))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('service.description', '<p>Tekst <a>link</a> <a href="https://tijdloosthuis.nl">site</a></p>')
+            ->where('service.description', '<p>Tekst <a>link</a> <a href="https://tijdloosthuis.nl" target="_blank" rel="noopener noreferrer">site</a></p>')
         );
 });
 

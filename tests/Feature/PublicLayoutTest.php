@@ -14,9 +14,10 @@ test('public pages render an Inertia page that uses the public layout', function
         ->toContain('<PublicLayout');
 })->with([
     'home' => ['/', 'Home'],
-    'portfolio' => ['/portfolio', 'Placeholder'],
-    'pakketten particulier' => ['/diensten/particulier', 'Placeholder'],
-    'pakketten zakelijk' => ['/diensten/zakelijk', 'Placeholder'],
+    'portfolio' => ['/portfolio', 'Portfolio/Index'],
+    'diensten' => ['/diensten', 'Services/Index'],
+    'pakketten particulier' => ['/diensten/particulier', 'Services/Audience'],
+    'pakketten zakelijk' => ['/diensten/zakelijk', 'Services/Audience'],
     'contact' => ['/contact', 'Placeholder'],
 ]);
 
@@ -34,8 +35,6 @@ test('placeholder pages pass their title to the layout', function (string $url, 
             ->component('Placeholder')
             ->where('title', $title));
 })->with([
-    ['/portfolio', 'Portfolio'],
-    ['/diensten/particulier', 'Pakketten'],
     ['/contact', 'Contact'],
 ]);
 
