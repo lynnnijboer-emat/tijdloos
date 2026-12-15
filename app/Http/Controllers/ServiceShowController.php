@@ -38,8 +38,11 @@ class ServiceShowController extends Controller
                     'label' => $service->audience->label(),
                 ],
                 'description' => $description,
+                'details_heading' => $service->details_heading,
+                'details' => $sanitizer->sanitize($service->details),
                 'expectations' => $this->filledItems($service->expectations),
                 'features' => $this->filledItems($service->features),
+                'price_card' => $this->priceCard($service),
                 'image_url' => $service->imageUrl(),
                 'image_srcset' => $service->imageSrcset(),
             ],
@@ -50,6 +53,38 @@ class ServiceShowController extends Controller
             image: $service->imageUrl(),
             canonical: route('services.show', $service),
         ));
+    }
+
+    /**
+     * The price card of a service, or null when it has no price card content.
+     *
+     * @return array{title: string|null, subtitle: string|null, price: string|null, features: list<string>}|null
+     */
+    private function priceCard(Service $service): ?array
+    {
+        $features = $this->filledItems($service->price_features);
+
+        if ($service->price_title === null && $service->price === null && $features === []) {
+            return null;
+        }
+
+        return [
+            'title' => $service->price_title,
+            'subtitle' => $service->price_subtitle,
+            'price' => $service->price === null ? null : self::formatPrice($service->price),
+            'features' => $features,
+        ];
+    }
+
+    /**
+     * Format a decimal amount the Dutch way, without cents for whole amounts: "€ 125" or "€ 1.250,50".
+     */
+    private static function formatPrice(string $amount): string
+    {
+        $value = (float) $amount;
+        $decimals = fmod($value, 1.0) === 0.0 ? 0 : 2;
+
+        return '€ '.number_format($value, $decimals, ',', '.');
     }
 
     /**

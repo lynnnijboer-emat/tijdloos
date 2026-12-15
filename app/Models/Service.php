@@ -19,8 +19,14 @@ use Illuminate\Support\Facades\Storage;
  * @property string $slug
  * @property ServiceAudience $audience
  * @property string|null $description
+ * @property string|null $details_heading
+ * @property string|null $details
  * @property list<string>|null $expectations
  * @property list<string>|null $features
+ * @property string|null $price_title
+ * @property string|null $price_subtitle
+ * @property string|null $price
+ * @property list<string>|null $price_features
  * @property string|null $image_path
  * @property int $sort_order
  */
@@ -47,8 +53,14 @@ class Service extends Model
         'slug',
         'audience',
         'description',
+        'details_heading',
+        'details',
         'expectations',
         'features',
+        'price_title',
+        'price_subtitle',
+        'price',
+        'price_features',
         'image_path',
         'sort_order',
     ];
@@ -70,6 +82,8 @@ class Service extends Model
             'audience' => ServiceAudience::class,
             'expectations' => 'array',
             'features' => 'array',
+            'price' => 'decimal:2',
+            'price_features' => 'array',
         ];
     }
 

@@ -54,6 +54,45 @@ class ServiceForm
                             ->label('Beschrijving')
                             ->columnSpanFull(),
                     ]),
+                Section::make('Uitleg')
+                    ->description('Een extra tekstblok onder de beschrijving, met een eigen kop.')
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('details_heading')
+                            ->label('Kop')
+                            ->maxLength(255),
+                        RichEditor::make('details')
+                            ->label('Tekst'),
+                    ]),
+                Section::make('Prijskaart')
+                    ->description('Laat leeg om geen prijskaart te tonen.')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('price_title')
+                            ->label('Titel')
+                            ->maxLength(255),
+                        TextInput::make('price_subtitle')
+                            ->label('Ondertitel')
+                            ->maxLength(255),
+                        TextInput::make('price')
+                            ->label('Prijs')
+                            ->prefix('€')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(999999.99)
+                            ->step(0.01),
+                        Repeater::make('price_features')
+                            ->label('Punten')
+                            ->simple(
+                                TextInput::make('item')
+                                    ->required(),
+                            )
+                            ->addActionLabel('Punt toevoegen')
+                            ->reorderable()
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
+                    ]),
                 Section::make('Lijsten')
                     ->columns(2)
                     ->columnSpanFull()

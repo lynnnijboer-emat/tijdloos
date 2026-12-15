@@ -182,3 +182,38 @@ test('imported services with long list items and encoded slugs can be saved', fu
     expect($service->fresh()->expectations)->toBe([$longItem])
         ->and($service->fresh()->slug)->toBe('woonkamer-%c3%a9n-keuken');
 });
+
+test('the details section and price card can be edited', function () {
+    $service = Service::factory()->create();
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm([
+            'details_heading' => 'Hoe werkt het?',
+            'details' => '<p>Ik kom langs.</p>',
+            'price_title' => 'Plattegrond scan',
+            'price_subtitle' => 'Eenmalige check',
+            'price' => '125.50',
+            'price_features' => [['item' => 'Persoonlijk advies'], ['item' => 'Inclusief verslag']],
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors()
+        ->assertNotified();
+
+    $service->refresh();
+
+    expect($service->details_heading)->toBe('Hoe werkt het?')
+        ->and($service->details)->toContain('Ik kom langs.')
+        ->and($service->price_title)->toBe('Plattegrond scan')
+        ->and($service->price_subtitle)->toBe('Eenmalige check')
+        ->and($service->price)->toBe('125.50')
+        ->and($service->price_features)->toBe(['Persoonlijk advies', 'Inclusief verslag']);
+});
+
+test('a negative price is rejected', function () {
+    $service = Service::factory()->create();
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm(['price' => '-5'])
+        ->call('save')
+        ->assertHasFormErrors(['price' => 'min']);
+});

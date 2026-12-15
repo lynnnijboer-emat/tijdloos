@@ -30,12 +30,32 @@ class ElementorPageParser
         $expectations = [];
         $features = [];
         $lastHeading = '';
+        $previousType = null;
+        $previousHeadingText = '';
+        $textEditorCount = 0;
+        $detailsHeading = null;
+        $details = null;
+        $priceTable = null;
 
         foreach ($widgets as $widget) {
             $type = $this->widgetType($widget);
 
             if ($type === 'heading') {
-                $lastHeading = Str::lower($this->text($widget));
+                $previousHeadingText = $this->text($widget);
+                $lastHeading = Str::lower($previousHeadingText);
+            }
+
+            if ($type === 'text-editor') {
+                $textEditorCount++;
+
+                if ($details === null && $textEditorCount > 1 && $previousType === 'heading') {
+                    $detailsHeading = $previousHeadingText === '' ? null : $previousHeadingText;
+                    $details = $this->innerHtml($widget);
+                }
+            }
+
+            if ($type === 'price-table' && $priceTable === null) {
+                $priceTable = $widget;
             }
 
             if ($type === 'icon-list') {
@@ -47,6 +67,8 @@ class ElementorPageParser
                     $features = $items;
                 }
             }
+
+            $previousType = $type;
         }
 
         return new ParsedServicePage(
@@ -54,7 +76,65 @@ class ElementorPageParser
             expectations: $expectations,
             features: $features,
             image: $this->images($widgets)[0] ?? null,
+            detailsHeading: $details === null ? null : $detailsHeading,
+            details: $details,
+            priceTitle: $this->optionalText($priceTable, '.elementor-price-table__heading'),
+            priceSubtitle: $this->optionalText($priceTable, '.elementor-price-table__subheading'),
+            price: $priceTable === null ? null : $this->price($priceTable),
+            priceFeatures: $priceTable === null ? [] : $this->priceFeatures($priceTable),
         );
+    }
+
+    /**
+     * Read the amount of an Elementor price table as a plain decimal string, such as "125" or "125.50".
+     */
+    private function price(Element $priceTable): ?string
+    {
+        $integerPart = $priceTable->querySelector('.elementor-price-table__integer-part');
+        $digits = $integerPart === null ? '' : (string) preg_replace('/\D/', '', $this->text($integerPart));
+
+        if ($digits === '') {
+            return null;
+        }
+
+        $fractionalPart = $priceTable->querySelector('.elementor-price-table__fractional-part');
+        $fraction = $fractionalPart === null ? '' : (string) preg_replace('/\D/', '', $this->text($fractionalPart));
+
+        return $fraction === '' ? $digits : "{$digits}.{$fraction}";
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function priceFeatures(Element $priceTable): array
+    {
+        $items = [];
+
+        foreach ($priceTable->querySelectorAll('.elementor-price-table__features-list li') as $item) {
+            $text = $this->text($item);
+
+            if ($text !== '') {
+                $items[] = $text;
+            }
+        }
+
+        return $items;
+    }
+
+    private function optionalText(?Element $container, string $selector): ?string
+    {
+        $element = $container?->querySelector($selector);
+        $text = $element === null ? '' : $this->text($element);
+
+        return $text === '' ? null : $text;
+    }
+
+    private function innerHtml(Element $widget): ?string
+    {
+        $container = $widget->querySelector('.elementor-widget-container') ?? $widget;
+        $html = trim($container->innerHTML);
+
+        return $html === '' ? null : $html;
     }
 
     /**
@@ -92,10 +172,7 @@ class ElementorPageParser
     {
         foreach ($widgets as $widget) {
             if ($this->widgetType($widget) === 'text-editor') {
-                $container = $widget->querySelector('.elementor-widget-container') ?? $widget;
-                $html = trim($container->innerHTML);
-
-                return $html === '' ? null : $html;
+                return $this->innerHtml($widget);
             }
         }
 

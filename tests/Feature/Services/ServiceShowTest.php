@@ -25,6 +25,9 @@ test('the service detail page shows the service', function () {
                 ->where('description', '<p>Ik kom <strong>bij je thuis</strong>.</p>')
                 ->where('expectations', ['Persoonlijk advies', 'Moodboard'])
                 ->where('features', ['2 uur', 'Inclusief verslag'])
+                ->where('details_heading', null)
+                ->where('details', '')
+                ->where('price_card', null)
                 ->where('image_url', fn (string $url): bool => str_ends_with($url, '/storage/wordpress/advies.jpg'))
                 ->where('image_srcset', '')
             )
@@ -93,5 +96,49 @@ test('non-string items in expectations and features are ignored', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->where('service.expectations', ['Moodboard'])
             ->where('service.features', [])
+        );
+});
+
+test('the details section and price card are shown', function () {
+    $service = Service::factory()->withDetails()->withPriceCard()->create([
+        'details_heading' => 'Wat houdt de Plattegrond Scan in?',
+        'details' => '<p>Ik kijk mee.</p><script>alert(1)</script>',
+    ]);
+
+    $this->get(route('services.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('service.details_heading', 'Wat houdt de Plattegrond Scan in?')
+            ->where('service.details', '<p>Ik kijk mee.</p>')
+            ->where('service.price_card', [
+                'title' => 'Plattegrond scan',
+                'subtitle' => 'Eenmalige check, blijvend resultaat',
+                'price' => '€ 125',
+                'features' => ['Persoonlijk en eerlijk advies', 'Inzicht in verbeterpunten en kansen'],
+            ])
+        );
+});
+
+test('prices with cents are formatted the Dutch way', function (string $price, string $formatted) {
+    $service = Service::factory()->withPriceCard()->create(['price' => $price]);
+
+    $this->get(route('services.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('service.price_card.price', $formatted));
+})->with([
+    'whole amount' => ['125', '€ 125'],
+    'with cents' => ['1250.50', '€ 1.250,50'],
+    'zero' => ['0', '€ 0'],
+]);
+
+test('a service without price card content has no price card and empty details', function () {
+    $service = Service::factory()->create(['price_features' => ['', ' ']]);
+
+    $this->get(route('services.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('service.price_card', null)
+            ->where('service.details_heading', null)
+            ->where('service.details', '')
         );
 });

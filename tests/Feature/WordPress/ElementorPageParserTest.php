@@ -66,7 +66,57 @@ test('it extracts the description, lists and image of a service page while ignor
     expect($page->description)->toBe('<p>In twee uur tijd antwoorden op al je interieurvragen.</p>')
         ->and($page->expectations)->toBe(['Mis je kleur?', 'Twijfel je over de indeling?'])
         ->and($page->features)->toBe(['2 uur advies aan huis', 'Kleur- en materiaaladvies'])
-        ->and($page->image?->mediaId)->toBe(3001);
+        ->and($page->image?->mediaId)->toBe(3001)
+        ->and($page->detailsHeading)->toBeNull()
+        ->and($page->details)->toBeNull()
+        ->and($page->priceTitle)->toBeNull()
+        ->and($page->price)->toBeNull()
+        ->and($page->priceFeatures)->toBe([]);
+});
+
+test('it extracts the details section and price table of a service page', function () {
+    $html = elementorPage(
+        elementorWidget('heading', '<h2 class="elementor-heading-title">Plattegrondscan</h2>')
+            .elementorWidget('text-editor', '<p>Twijfel je over je plattegrond?</p>')
+            .elementorWidget('heading', '<h2 class="elementor-heading-title">Wat houdt de Plattegrond Scan in?</h2>')
+            .elementorWidget('text-editor', '<p>Ik kijk met een frisse blik.</p><p>Zo voorkom je fouten.</p>')
+            .elementorWidget('button', '<a href="/contact/">Plan je Plattegrond Scan</a>')
+            .elementorWidget('heading', '<h3 class="elementor-heading-title">Wat je kunt verwachten:</h3>')
+            .elementorWidget('price-table', '<div class="elementor-price-table">'
+                .'<div class="elementor-price-table__header"><h3 class="elementor-price-table__heading"> Plattegrond scan</h3>'
+                .'<span class="elementor-price-table__subheading"> Eenmalige check, blijvend resultaat </span></div>'
+                .'<div class="elementor-price-table__price"><span class="elementor-price-table__currency">€</span>'
+                .'<span class="elementor-price-table__integer-part"> 1.250 </span>'
+                .'<span class="elementor-price-table__fractional-part">50</span></div>'
+                .'<ul class="elementor-price-table__features-list">'
+                .'<li><div class="elementor-price-table__feature-inner"><svg></svg><span> Persoonlijk en eerlijk advies </span></div></li>'
+                .'<li><div class="elementor-price-table__feature-inner"><svg></svg><span> Voorkom kostbare fouten achteraf </span></div></li>'
+                .'</ul></div>'),
+    );
+
+    $page = (new ElementorPageParser)->parseService($html);
+
+    expect($page->description)->toBe('<p>Twijfel je over je plattegrond?</p>')
+        ->and($page->detailsHeading)->toBe('Wat houdt de Plattegrond Scan in?')
+        ->and($page->details)->toBe('<p>Ik kijk met een frisse blik.</p><p>Zo voorkom je fouten.</p>')
+        ->and($page->priceTitle)->toBe('Plattegrond scan')
+        ->and($page->priceSubtitle)->toBe('Eenmalige check, blijvend resultaat')
+        ->and($page->price)->toBe('1250.50')
+        ->and($page->priceFeatures)->toBe(['Persoonlijk en eerlijk advies', 'Voorkom kostbare fouten achteraf']);
+});
+
+test('a text block without its own heading is not taken as the details section', function () {
+    $html = elementorPage(
+        elementorWidget('heading', '<h2 class="elementor-heading-title">Totaal advies</h2>')
+            .elementorWidget('text-editor', '<p>Intro</p>')
+            .elementorWidget('image', '<img class="wp-image-3001" src="/a.jpg" alt="">')
+            .elementorWidget('text-editor', '<p>Losse tekst</p>'),
+    );
+
+    $page = (new ElementorPageParser)->parseService($html);
+
+    expect($page->detailsHeading)->toBeNull()
+        ->and($page->details)->toBeNull();
 });
 
 test('it returns empty results when the page has no single template', function () {

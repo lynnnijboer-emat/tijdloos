@@ -29,8 +29,38 @@ class ServiceFactory extends Factory
             'description' => '<p>'.fake()->paragraph().'</p>',
             'expectations' => [fake()->sentence(), fake()->sentence()],
             'features' => [fake()->sentence(), fake()->sentence()],
+            'details_heading' => null,
+            'details' => null,
+            'price_title' => null,
+            'price_subtitle' => null,
+            'price' => null,
+            'price_features' => null,
             'image_path' => null,
             'sort_order' => 0,
         ];
+    }
+
+    /**
+     * A service with an extra explanatory section below the intro.
+     */
+    public function withDetails(): static
+    {
+        return $this->state(fn (): array => [
+            'details_heading' => 'Wat houdt het in?',
+            'details' => '<p>'.fake()->paragraph().'</p>',
+        ]);
+    }
+
+    /**
+     * A service with a price card.
+     */
+    public function withPriceCard(): static
+    {
+        return $this->state(fn (): array => [
+            'price_title' => 'Plattegrond scan',
+            'price_subtitle' => 'Eenmalige check, blijvend resultaat',
+            'price' => '125.00',
+            'price_features' => ['Persoonlijk en eerlijk advies', 'Inzicht in verbeterpunten en kansen'],
+        ]);
     }
 }

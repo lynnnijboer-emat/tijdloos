@@ -23,8 +23,18 @@ export type ServiceDetail = {
     slug: string;
     audience: ServiceAudienceOption;
     description: string;
+    details_heading: string | null;
+    details: string;
     expectations: string[];
     features: string[];
+    price_card: ServicePriceCard | null;
     image_url: string | null;
     image_srcset: string;
+};
+
+export type ServicePriceCard = {
+    title: string | null;
+    subtitle: string | null;
+    price: string | null;
+    features: string[];
 };

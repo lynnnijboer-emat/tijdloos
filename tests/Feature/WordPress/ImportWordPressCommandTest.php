@@ -22,6 +22,14 @@ beforeEach(function () {
         .'<div data-widget_type="text-editor.default"><div class="elementor-widget-container"><p>Twee uur advies.</p></div></div>'
         .'<div data-widget_type="heading.default"><h3>Eigenschappen</h3></div>'
         .'<div data-widget_type="icon-list.default"><span class="elementor-icon-list-text">Kleuradvies</span></div>'
+        .'<div data-widget_type="heading.default"><h2>Hoe werkt het?</h2></div>'
+        .'<div data-widget_type="text-editor.default"><div class="elementor-widget-container"><p>Ik kom bij je langs.</p></div></div>'
+        .'<div data-widget_type="price-table.default"><div class="elementor-widget-container">'
+        .'<h3 class="elementor-price-table__heading">Advies op kantoor</h3>'
+        .'<span class="elementor-price-table__subheading">Twee uur</span>'
+        .'<span class="elementor-price-table__integer-part">195</span>'
+        .'<ul class="elementor-price-table__features-list"><li><span>Inclusief verslag</span></li></ul>'
+        .'</div></div>'
         .'</div>';
 
     Http::fake([
@@ -80,7 +88,13 @@ test('it imports categories, projects with images and services', function () {
     expect($service->audience)->toBe(ServiceAudience::Business)
         ->and($service->description)->toBe('<p>Twee uur advies.</p>')
         ->and($service->features)->toBe(['Kleuradvies'])
-        ->and($service->expectations)->toBe([]);
+        ->and($service->expectations)->toBe([])
+        ->and($service->details_heading)->toBe('Hoe werkt het?')
+        ->and($service->details)->toBe('<p>Ik kom bij je langs.</p>')
+        ->and($service->price_title)->toBe('Advies op kantoor')
+        ->and($service->price_subtitle)->toBe('Twee uur')
+        ->and($service->price)->toBe('195.00')
+        ->and($service->price_features)->toBe(['Inclusief verslag']);
 });
 
 test('running the import twice updates records instead of duplicating them', function () {
