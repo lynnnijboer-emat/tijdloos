@@ -102,3 +102,26 @@ test('the portfolio is paginated and keeps the category filter in the page links
             ->where('projects.prev_page_url', fn (string $url) => str_contains($url, 'categorie=zakelijk'))
         );
 });
+
+test('a page beyond the last page redirects to the last page and keeps the filter', function () {
+    $category = Category::factory()->create(['slug' => 'zakelijk']);
+    Project::factory()->count(30)->create()->each(
+        fn (Project $project) => $project->categories()->attach($category),
+    );
+
+    $response = $this->get(route('portfolio.index', ['categorie' => 'zakelijk', 'page' => 9]));
+
+    $response->assertRedirect();
+    expect($response->headers->get('Location'))
+        ->toContain('categorie=zakelijk')
+        ->toContain('page=2');
+});
+
+test('the first page renders normally when there are no projects at all', function () {
+    $this->get(route('portfolio.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('projects.data', 0)
+            ->where('categories', [])
+        );
+});

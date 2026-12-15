@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { index as portfolioIndex } from '@/routes/portfolio';
 
@@ -26,9 +27,11 @@ type PaginatedProjects = {
     data: ProjectCard[];
     links: PaginationLink[];
     last_page: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 };
 
-defineProps<{
+const props = defineProps<{
     projects: PaginatedProjects;
     categories: CategoryOption[];
     activeCategory: string | null;
@@ -47,17 +50,11 @@ function projectHref(slug: string): string {
     return `/portfolio/${slug}`;
 }
 
-function paginationLabel(label: string): string {
-    if (label.includes('Previous')) {
-        return '‹ Vorige';
-    }
-
-    if (label.includes('Next')) {
-        return 'Volgende ›';
-    }
-
-    return label;
-}
+/**
+ * Laravel's paginator wraps the numbered links in (translated) previous/next
+ * entries; those are rendered separately from prev_page_url/next_page_url.
+ */
+const numberedPageLinks = computed(() => props.projects.links.slice(1, -1));
 
 function filterButtonClass(isActive: boolean): string {
     return isActive ? 'border-brand bg-brand text-white' : 'border-stone bg-white text-ink-soft hover:border-brand hover:text-brand';
@@ -128,19 +125,31 @@ function filterButtonClass(isActive: boolean): string {
                 aria-label="Paginering"
                 class="mt-12 flex flex-wrap justify-center gap-2"
             >
-                <template v-for="link in projects.links" :key="link.label">
+                <Link
+                    v-if="projects.prev_page_url"
+                    :href="projects.prev_page_url"
+                    class="min-w-10 rounded border px-3 py-2 text-center text-sm"
+                    :class="filterButtonClass(false)"
+                > ‹ Vorige </Link>
+                <template v-for="(link, linkIndex) in numberedPageLinks" :key="`${linkIndex}-${link.label}`">
                     <Link
                         v-if="link.url"
                         :href="link.url"
                         class="min-w-10 rounded border px-3 py-2 text-center text-sm"
                         :class="filterButtonClass(link.active)"
                     >
-                        {{ paginationLabel(link.label) }}
+                        {{ link.label }}
                     </Link>
                     <span v-else class="border-stone text-stone min-w-10 rounded border px-3 py-2 text-center text-sm">
-                        {{ paginationLabel(link.label) }}
+                        {{ link.label }}
                     </span>
                 </template>
+                <Link
+                    v-if="projects.next_page_url"
+                    :href="projects.next_page_url"
+                    class="min-w-10 rounded border px-3 py-2 text-center text-sm"
+                    :class="filterButtonClass(false)"
+                > Volgende › </Link>
             </nav>
         </section>
     </PublicLayout>
