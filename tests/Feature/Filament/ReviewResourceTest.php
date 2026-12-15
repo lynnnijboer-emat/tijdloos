@@ -5,6 +5,7 @@ use App\Filament\Resources\Reviews\Pages\EditReview;
 use App\Filament\Resources\Reviews\Pages\ListReviews;
 use App\Models\Review;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -133,4 +134,13 @@ test('a review can be edited', function () {
     expect($review->author_name)->toBe('Bram Jansen')
         ->and($review->rating)->toBe(3)
         ->and($review->is_visible)->toBeFalse();
+});
+
+test('an out of range rating does not break the reviews table', function () {
+    $review = Review::factory()->create();
+    DB::table('reviews')->where('id', $review->id)->update(['rating' => 7]);
+
+    Livewire::test(ListReviews::class)
+        ->assertCanSeeTableRecords([$review])
+        ->assertSee('★★★★★');
 });

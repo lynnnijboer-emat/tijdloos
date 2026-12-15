@@ -33,10 +33,9 @@ defineProps<{
     services: ServiceCard[];
     projects: ProjectCard[];
     reviews: ReviewCard[];
-    writeReviewUrl: string;
+    maxReviewRating: number;
+    writeReviewUrl: string | null;
 }>();
-
-const maxRating = 5;
 
 const reviewDateFormatter = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -129,8 +128,8 @@ function formatReviewDate(date: string): string {
 
                 <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     <li v-for="(review, index) in reviews" :key="index" class="flex h-full flex-col border border-stone p-6">
-                        <p class="flex gap-0.5 text-lg" role="img" :aria-label="`${review.rating} van ${maxRating} sterren`">
-                            <span v-for="star in maxRating" :key="star" aria-hidden="true" :class="star <= review.rating ? 'text-brand' : 'text-stone'">&#9733;</span>
+                        <p class="flex gap-0.5 text-lg" role="img" :aria-label="`${review.rating} van ${maxReviewRating} sterren`">
+                            <span v-for="star in maxReviewRating" :key="star" aria-hidden="true" :class="star <= review.rating ? 'text-brand' : 'text-stone'">&#9733;</span>
                         </p>
                         <blockquote class="mt-4 flex-1 leading-relaxed whitespace-pre-line text-ink-soft">{{ review.body }}</blockquote>
                         <footer class="mt-6 flex flex-wrap items-baseline gap-x-2 text-sm">

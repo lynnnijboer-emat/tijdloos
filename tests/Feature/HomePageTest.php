@@ -147,6 +147,19 @@ test('the homepage passes the configured google review url', function () {
         );
 });
 
+test('the homepage hides the review button when no google review url is configured', function (?string $url) {
+    config(['services.google_reviews.write_review_url' => $url]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('writeReviewUrl', null));
+})->with([null, '']);
+
+test('the homepage passes the maximum review rating', function () {
+    $this->get(route('home'))
+        ->assertInertia(fn (Assert $page) => $page->where('maxReviewRating', Review::MaxRating));
+});
+
 test('the google review url defaults to the existing review page', function () {
     expect(config('services.google_reviews.write_review_url'))
         ->toBe('https://g.page/r/Camgmzkh_NnAEAE/review');

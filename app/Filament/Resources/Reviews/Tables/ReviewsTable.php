@@ -23,7 +23,7 @@ class ReviewsTable
                     ->searchable(),
                 TextColumn::make('rating')
                     ->label('Sterren')
-                    ->formatStateUsing(fn (int $state): string => str_repeat('★', $state).str_repeat('☆', Review::MaxRating - $state)),
+                    ->formatStateUsing(fn (int $state): string => self::stars($state)),
                 TextColumn::make('body')
                     ->label('Tekst')
                     ->limit(80)
@@ -60,5 +60,15 @@ class ReviewsTable
     private static function defaultOrder(Builder $query): Builder
     {
         return $query->ordered();
+    }
+
+    /**
+     * Render a rating as filled and empty stars, clamped to the valid range.
+     */
+    private static function stars(int $rating): string
+    {
+        $filled = max(0, min($rating, Review::MaxRating));
+
+        return str_repeat('★', $filled).str_repeat('☆', Review::MaxRating - $filled);
     }
 }

@@ -29,7 +29,8 @@ class HomeController extends Controller
             'services' => $this->services(),
             'projects' => $this->latestProjects(),
             'reviews' => $this->reviews(),
-            'writeReviewUrl' => config()->string('services.google_reviews.write_review_url'),
+            'maxReviewRating' => Review::MaxRating,
+            'writeReviewUrl' => $this->writeReviewUrl(),
         ]);
     }
 
@@ -64,6 +65,16 @@ class HomeController extends Controller
             ->map(fn (Review $review): array => $review->toCard());
 
         return array_values($reviews->all());
+    }
+
+    /**
+     * The Google page where visitors can leave a review, or null to hide the button.
+     */
+    private function writeReviewUrl(): ?string
+    {
+        $url = config('services.google_reviews.write_review_url');
+
+        return is_string($url) && $url !== '' ? $url : null;
     }
 
     /**
