@@ -7,6 +7,7 @@ import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import WhatsAppButton from '@/components/WhatsAppButton.vue';
 import { useCookieConsent } from '@/composables/useCookieConsent';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { expand, fade, fadeSlideDown, instantWhen } from '@/lib/transitions';
 import { toUrl } from '@/lib/utils';
 import { contact, home, magazine, partners, privacy } from '@/routes';
 import { about, business, individuals } from '@/routes/pages';
@@ -138,7 +139,12 @@ function desktopLinkClass(item: PublicNavItem): string {
 
     return isActive(item) ? 'text-brand' : 'text-ink-soft hover:text-brand';
 }
+/** The submenu under the mouse pointer. */
+const hoveredDesktopSubmenu = ref<string | null>(null);
+/** The submenu opened by keyboard focus or by its toggle button. */
 const openDesktopSubmenu = ref<string | null>(null);
+/** Escape closes a submenu at once, without its leave transition. */
+const isClosingDesktopSubmenuInstantly = ref(false);
 const openMobileSubmenus = ref<string[]>([]);
 
 function isActive(item: PublicNavItem): boolean {
@@ -157,6 +163,20 @@ function linkTag(href: PublicNavLink['href']): typeof Link | 'a' {
     return typeof href === 'string' ? 'a' : Link;
 }
 
+function isDesktopSubmenuOpen(title: string): boolean {
+    return hoveredDesktopSubmenu.value === title || openDesktopSubmenu.value === title;
+}
+
+function hoverDesktopSubmenu(title: string | null): void {
+    isClosingDesktopSubmenuInstantly.value = false;
+    hoveredDesktopSubmenu.value = title;
+}
+
+function openDesktopSubmenuOnFocus(title: string): void {
+    isClosingDesktopSubmenuInstantly.value = false;
+    openDesktopSubmenu.value = title;
+}
+
 function closeDesktopSubmenuOnFocusOut(event: FocusEvent): void {
     const item = event.currentTarget as HTMLElement;
 
@@ -165,8 +185,23 @@ function closeDesktopSubmenuOnFocusOut(event: FocusEvent): void {
     }
 }
 
+function closeDesktopSubmenuInstantly(): void {
+    isClosingDesktopSubmenuInstantly.value = true;
+    hoveredDesktopSubmenu.value = null;
+    openDesktopSubmenu.value = null;
+}
+
 function toggleDesktopSubmenu(title: string): void {
-    openDesktopSubmenu.value = openDesktopSubmenu.value === title ? null : title;
+    isClosingDesktopSubmenuInstantly.value = false;
+
+    if (isDesktopSubmenuOpen(title)) {
+        hoveredDesktopSubmenu.value = null;
+        openDesktopSubmenu.value = null;
+
+        return;
+    }
+
+    openDesktopSubmenu.value = title;
 }
 
 function toggleMobileSubmenu(title: string): void {
@@ -186,54 +221,74 @@ function toggleMobileSubmenu(title: string): void {
 
                 <nav aria-label="Hoofdmenu">
                     <ul class="flex items-center">
-                        <li v-for="item in navigation" :key="item.title" class="group relative" :class="{ 'ml-4': item.isButton }" @mouseleave="openDesktopSubmenu = null" @focusout="closeDesktopSubmenuOnFocusOut" @keydown.esc="openDesktopSubmenu = null">
+                        <li
+                            v-for="item in navigation"
+                            :key="item.title"
+                            class="relative"
+                            :class="{ 'ml-4': item.isButton }"
+                            @mouseenter="item.children && hoverDesktopSubmenu(item.title)"
+                            @mouseleave="hoverDesktopSubmenu(null)"
+                            @focusin="item.children && openDesktopSubmenuOnFocus(item.title)"
+                            @focusout="closeDesktopSubmenuOnFocusOut"
+                            @keydown.esc="closeDesktopSubmenuInstantly"
+                        >
                             <div class="flex items-center">
-                                <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block px-4 py-2.5 text-lg leading-5 transition" :class="desktopLinkClass(item)" :aria-current="isActive(item) ? 'page' : undefined">
+                                <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block px-4 py-2.5 text-lg leading-5 transition-colors duration-300 ease-soft motion-reduce:transition-none" :class="desktopLinkClass(item)" :aria-current="isActive(item) ? 'page' : undefined">
                                     {{ item.title }}
                                 </component>
-                                <button v-if="item.children" type="button" class="mr-2 -ml-2 p-1 transition" :class="isOnDarkBackground ? 'text-white hover:text-white/70' : 'text-ink-soft hover:text-brand'" :aria-expanded="openDesktopSubmenu === item.title" :aria-label="`Submenu ${item.title}`" @click="toggleDesktopSubmenu(item.title)">
+                                <button v-if="item.children" type="button" class="mr-2 -ml-2 p-1 transition-colors duration-300 ease-soft motion-reduce:transition-none" :class="isOnDarkBackground ? 'text-white hover:text-white/70' : 'text-ink-soft hover:text-brand'" :aria-expanded="isDesktopSubmenuOpen(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleDesktopSubmenu(item.title)">
                                     <Triangle class="size-2.5 rotate-180 fill-current" />
                                 </button>
                             </div>
 
-                            <ul v-if="item.children" class="absolute top-full left-0 min-w-44 bg-white shadow-md group-focus-within:block group-hover:block" :class="openDesktopSubmenu === item.title ? 'block' : 'hidden'">
-                                <li v-for="child in item.children" :key="child.title">
-                                    <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-[13px] text-base text-[#33373d] transition hover:bg-sand hover:text-brand">
-                                        {{ child.title }}
-                                    </component>
-                                </li>
-                            </ul>
+                            <Transition v-if="item.children" v-bind="instantWhen(fadeSlideDown, isClosingDesktopSubmenuInstantly)">
+                                <ul v-show="isDesktopSubmenuOpen(item.title)" class="absolute top-full left-0 min-w-44 bg-white shadow-md">
+                                    <li v-for="child in item.children" :key="child.title">
+                                        <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-[13px] text-base text-[#33373d] transition hover:bg-sand hover:text-brand">
+                                            {{ child.title }}
+                                        </component>
+                                    </li>
+                                </ul>
+                            </Transition>
                         </li>
                     </ul>
                 </nav>
             </div>
 
             <button type="button" class="fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-[3px] bg-[#464646] text-white lg:hidden" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu" :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'" @click="isMobileMenuOpen = !isMobileMenuOpen">
-                <X v-if="isMobileMenuOpen" class="size-6" />
-                <Menu v-else class="size-6" />
+                <Transition v-bind="fade">
+                    <X v-if="isMobileMenuOpen" class="absolute inset-0 m-auto size-6" aria-hidden="true" />
+                    <Menu v-else class="absolute inset-0 m-auto size-6" aria-hidden="true" />
+                </Transition>
             </button>
 
-            <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="fixed inset-x-4 top-[62px] z-40 max-h-[calc(100vh-78px)] overflow-y-auto bg-white shadow-md lg:hidden">
-                <ul>
-                    <li v-for="item in navigation" :key="item.title">
-                        <div class="flex items-center" :class="isActive(item) ? 'bg-[#3f444b] text-white' : 'text-[#33373d]'">
-                            <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block px-5 py-2.5 text-base" :aria-current="isActive(item) ? 'page' : undefined">
-                                {{ item.title }}
-                            </component>
-                            <button v-if="item.children" type="button" class="p-2" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
-                                <Triangle class="size-2.5 fill-current transition" :class="openMobileSubmenus.includes(item.title) ? 'rotate-0' : 'rotate-180'" />
-                            </button>
-                        </div>
-                        <ul v-if="item.children" v-show="openMobileSubmenus.includes(item.title)" class="pl-4">
-                            <li v-for="child in item.children" :key="child.title">
-                                <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-2.5 text-base text-[#33373d]">
-                                    {{ child.title }}
+            <Transition v-bind="fadeSlideDown">
+                <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="fixed inset-x-4 top-[62px] z-40 max-h-[calc(100vh-78px)] overflow-y-auto bg-white shadow-md lg:hidden">
+                    <ul>
+                        <li v-for="item in navigation" :key="item.title">
+                            <div class="flex items-center" :class="isActive(item) ? 'bg-[#3f444b] text-white' : 'text-[#33373d]'">
+                                <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block px-5 py-2.5 text-base" :aria-current="isActive(item) ? 'page' : undefined">
+                                    {{ item.title }}
                                 </component>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
-            </nav>
+                                <button v-if="item.children" type="button" class="p-2" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
+                                    <Triangle class="size-2.5 fill-current transition motion-reduce:transition-none" :class="openMobileSubmenus.includes(item.title) ? 'rotate-0' : 'rotate-180'" />
+                                </button>
+                            </div>
+                            <Transition v-if="item.children" v-bind="expand">
+                                <div v-show="openMobileSubmenus.includes(item.title)" class="grid">
+                                    <ul class="min-h-0 overflow-hidden pl-4">
+                                        <li v-for="child in item.children" :key="child.title">
+                                            <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-2.5 text-base text-[#33373d]">
+                                                {{ child.title }}
+                                            </component>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </Transition>
+                        </li>
+                    </ul>
+                </nav>
+            </Transition>
         </header>
 
         <main class="flex-1" :class="{ 'pt-16 lg:pt-28': !overlayHeader }">
