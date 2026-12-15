@@ -40,6 +40,15 @@ return [
         'uploads_path' => env('WORDPRESS_UPLOADS_PATH'),
     ],
 
+    'whatsapp' => [
+        'number' => env('WHATSAPP_NUMBER'),
+        'message' => env('WHATSAPP_MESSAGE', 'Hey! 👋 Wat leuk dat je hier bent! Heb je een vraag of kan ik je ergens mee helpen? Stuur me gerust een berichtje!'),
+    ],
+
+    'google_tag' => [
+        'id' => env('GOOGLE_TAG_ID'),
+    ],
+
     'elektramat' => [
         'client_id' => env('ELEKTRAMAT_CLIENT_ID'),
         'client_secret' => env('ELEKTRAMAT_CLIENT_SECRET'),

@@ -19,6 +19,8 @@ Route::get('dienst/{service:slug}', ServiceShowController::class)->name('service
 
 Route::inertia('contact', 'Placeholder', ['title' => 'Contact'])->name('contact');
 
+Route::inertia('privacy', 'Privacy')->name('privacy');
+
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import type { InertiaLinkProps } from '@inertiajs/vue3';
 import { ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-vue-next';
 import { ref } from 'vue';
+import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
+import WhatsAppButton from '@/components/WhatsAppButton.vue';
+import { useCookieConsent } from '@/composables/useCookieConsent';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
 import { toUrl } from '@/lib/utils';
-import { contact, home } from '@/routes';
+import { contact, home, privacy } from '@/routes';
 import { index as portfolioIndex } from '@/routes/portfolio';
 import { audience as servicesAudience } from '@/routes/services';
 
@@ -60,6 +63,7 @@ const footerLinks: PublicNavLink[] = [
     { title: 'Particulier', href: '/particulier' },
     { title: 'Zakelijk', href: '/zakelijk' },
     { title: 'Contact', href: contact() },
+    { title: 'Privacyverklaring', href: privacy() },
 ];
 
 const socials = [
@@ -83,6 +87,9 @@ const socials = [
 const contactEmail = 'info@tijdloosthuis.nl';
 const contactPhone = { label: '06 29 511 410', href: 'tel:0629511410' };
 const currentYear = new Date().getFullYear();
+
+const page = usePage();
+const { openSettings: openCookieSettings } = useCookieConsent();
 
 const isMobileMenuOpen = ref(false);
 const openDesktopSubmenu = ref<string | null>(null);
@@ -321,8 +328,19 @@ function toggleMobileSubmenu(title: string): void {
             </div>
 
             <div class="border-t border-white/10">
-                <p class="mx-auto max-w-7xl px-6 py-6 text-xs text-white/60">&copy; {{ currentYear }} Tijdloos Thuis</p>
+                <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 py-6 pr-24 pl-6 text-xs text-white/60 sm:pr-6">
+                    <p>&copy; {{ currentYear }} Tijdloos Thuis</p>
+                    <button
+                        v-if="page.props.googleTagId"
+                        type="button"
+                        class="underline-offset-2 transition hover:text-white hover:underline"
+                        @click="openCookieSettings"
+                    >Cookie-instellingen</button>
+                </div>
             </div>
         </footer>
+
+        <WhatsAppButton />
+        <CookieConsentBanner />
     </div>
 </template>
