@@ -35,6 +35,11 @@ return [
         ],
     ],
 
+    'wordpress' => [
+        'url' => env('WORDPRESS_URL', 'https://tijdloosthuis.nl'),
+        'uploads_path' => env('WORDPRESS_UPLOADS_PATH'),
+    ],
+
     'elektramat' => [
         'client_id' => env('ELEKTRAMAT_CLIENT_ID'),
         'client_secret' => env('ELEKTRAMAT_CLIENT_SECRET'),
