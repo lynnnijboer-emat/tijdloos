@@ -49,9 +49,9 @@ function formatReviewDate(date: string): string {
 </script>
 
 <template>
-    <PublicLayout>
+    <PublicLayout overlay-header>
         <!-- Hero -->
-        <section class="relative isolate flex min-h-[80vh] items-end overflow-hidden bg-ink">
+        <section class="relative isolate flex min-h-[80vh] items-end overflow-hidden bg-ink" data-header-overlay>
             <img src="/images/home/hero.jpg" alt="" fetchpriority="high" class="absolute inset-0 -z-10 size-full object-cover" />
             <div class="absolute inset-0 -z-10 bg-black/55" />
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 pt-40 pb-20 md:flex-row md:items-end md:justify-between lg:px-8">

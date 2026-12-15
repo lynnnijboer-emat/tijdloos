@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import type { InertiaLinkProps } from '@inertiajs/vue3';
-import { ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Facebook, Instagram, Linkedin, Mail, Menu, Phone, Triangle, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import WhatsAppButton from '@/components/WhatsAppButton.vue';
 import { useCookieConsent } from '@/composables/useCookieConsent';
@@ -21,10 +21,16 @@ type PublicNavLink = {
 
 type PublicNavItem = PublicNavLink & {
     children?: PublicNavLink[];
+    isButton?: boolean;
 };
 
-defineProps<{
+const props = defineProps<{
     title?: string;
+    /**
+     * The page starts with a dark hero (marked with `data-header-overlay`) that
+     * runs behind the floating menu, so the page needs no top spacing.
+     */
+    overlayHeader?: boolean;
 }>();
 
 const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
@@ -55,7 +61,7 @@ const navigation: PublicNavItem[] = [
             },
         ],
     },
-    { title: 'Contact', href: contact() },
+    { title: 'Contact', href: contact(), isButton: true },
 ];
 
 const footerLinks: PublicNavLink[] = [
@@ -96,6 +102,42 @@ const page = usePage();
 const { openSettings: openCookieSettings } = useCookieConsent();
 
 const isMobileMenuOpen = ref(false);
+const isPastOverlayHero = ref(false);
+
+/** Height of the floating menu including its top offset, in pixels. */
+const FLOATING_MENU_BOTTOM = 90;
+
+/**
+ * White menu text is only readable while the floating menu sits on top of the dark hero.
+ */
+const isOnDarkBackground = computed(() => props.overlayHeader === true && !isPastOverlayHero.value);
+
+function updateHeroScrollState(): void {
+    const hero = document.querySelector('[data-header-overlay]');
+
+    isPastOverlayHero.value = hero === null || hero.getBoundingClientRect().bottom <= FLOATING_MENU_BOTTOM;
+}
+
+onMounted(() => {
+    if (props.overlayHeader) {
+        updateHeroScrollState();
+        window.addEventListener('scroll', updateHeroScrollState, { passive: true });
+    }
+});
+
+onBeforeUnmount(() => window.removeEventListener('scroll', updateHeroScrollState));
+
+function desktopLinkClass(item: PublicNavItem): string {
+    if (item.isButton) {
+        return 'rounded-full bg-white px-9 text-black hover:bg-sand';
+    }
+
+    if (isOnDarkBackground.value) {
+        return isActive(item) ? 'text-ink' : 'text-white hover:text-white/70';
+    }
+
+    return isActive(item) ? 'text-brand' : 'text-ink-soft hover:text-brand';
+}
 const openDesktopSubmenu = ref<string | null>(null);
 const openMobileSubmenus = ref<string[]>([]);
 
@@ -136,34 +178,27 @@ function toggleMobileSubmenu(title: string): void {
     <div class="flex min-h-screen flex-col bg-white font-sans text-ink">
         <Head v-if="title" :title="title" />
 
-        <header class="relative z-40 bg-brand text-white">
-            <div class="mx-auto flex h-24 max-w-7xl items-center justify-between px-6">
+        <header>
+            <div class="fixed top-4 left-1/2 z-40 hidden -translate-x-1/2 items-center justify-between gap-6 rounded-full bg-[rgb(128_128_128/0.28)] px-[18px] py-3 shadow-[1.5px_0_3px_rgb(0_0_0/0.13)] backdrop-blur-[75px] lg:flex lg:w-[60%] lg:min-w-max">
                 <Link :href="home()" class="shrink-0" aria-label="Tijdloos Thuis - home">
-                    <img src="/images/logo.png" alt="Tijdloos Thuis" class="h-20 w-auto" width="300" height="278" />
+                    <img src="/images/logo-mark.png" alt="Tijdloos Thuis" class="size-[50px]" width="150" height="150" />
                 </Link>
 
-                <nav aria-label="Hoofdmenu" class="hidden lg:block">
-                    <ul class="flex items-center gap-1">
-                        <li v-for="item in navigation" :key="item.title" class="group relative" @mouseleave="openDesktopSubmenu = null" @focusout="closeDesktopSubmenuOnFocusOut" @keydown.esc="openDesktopSubmenu = null">
+                <nav aria-label="Hoofdmenu">
+                    <ul class="flex items-center">
+                        <li v-for="item in navigation" :key="item.title" class="group relative" :class="{ 'ml-4': item.isButton }" @mouseleave="openDesktopSubmenu = null" @focusout="closeDesktopSubmenuOnFocusOut" @keydown.esc="openDesktopSubmenu = null">
                             <div class="flex items-center">
-                                <component
-                                    :is="linkTag(item.href)"
-                                    :href="toUrl(item.href)"
-                                    class="rounded px-3 py-2 text-sm tracking-wide uppercase transition hover:text-sand"
-                                    :class="{
-                                        'underline decoration-1 underline-offset-8': isActive(item),
-                                    }"
-                                >
+                                <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block px-4 py-2.5 text-lg leading-5 transition" :class="desktopLinkClass(item)" :aria-current="isActive(item) ? 'page' : undefined">
                                     {{ item.title }}
                                 </component>
-                                <button v-if="item.children" type="button" class="-ml-2 rounded p-1 transition hover:text-sand" :aria-expanded="openDesktopSubmenu === item.title" :aria-label="`Submenu ${item.title}`" @click="toggleDesktopSubmenu(item.title)">
-                                    <ChevronDown class="size-4" />
+                                <button v-if="item.children" type="button" class="mr-2 -ml-2 p-1 transition" :class="isOnDarkBackground ? 'text-white hover:text-white/70' : 'text-ink-soft hover:text-brand'" :aria-expanded="openDesktopSubmenu === item.title" :aria-label="`Submenu ${item.title}`" @click="toggleDesktopSubmenu(item.title)">
+                                    <Triangle class="size-2.5 rotate-180 fill-current" />
                                 </button>
                             </div>
 
-                            <ul v-if="item.children" class="absolute top-full left-0 min-w-48 rounded-b bg-white py-2 text-ink shadow-lg group-focus-within:block group-hover:block" :class="openDesktopSubmenu === item.title ? 'block' : 'hidden'">
+                            <ul v-if="item.children" class="absolute top-full left-0 min-w-44 bg-white shadow-md group-focus-within:block group-hover:block" :class="openDesktopSubmenu === item.title ? 'block' : 'hidden'">
                                 <li v-for="child in item.children" :key="child.title">
-                                    <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-4 py-2 text-sm transition hover:bg-sand hover:text-brand">
+                                    <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-[13px] text-base text-[#33373d] transition hover:bg-sand hover:text-brand">
                                         {{ child.title }}
                                     </component>
                                 </li>
@@ -171,32 +206,27 @@ function toggleMobileSubmenu(title: string): void {
                         </li>
                     </ul>
                 </nav>
-
-                <button type="button" class="rounded p-2 lg:hidden" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu" :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'" @click="isMobileMenuOpen = !isMobileMenuOpen">
-                    <X v-if="isMobileMenuOpen" class="size-7" />
-                    <Menu v-else class="size-7" />
-                </button>
             </div>
 
-            <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="border-t border-white/20 bg-brand-dark lg:hidden">
-                <ul class="px-6 py-4">
-                    <li v-for="item in navigation" :key="item.title" class="border-b border-white/10 last:border-b-0">
-                        <div class="flex items-center justify-between">
-                            <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block flex-1 py-3 tracking-wide uppercase" :class="{ 'text-sand': isActive(item) }">
+            <button type="button" class="fixed top-4 right-4 z-50 flex size-9 items-center justify-center rounded-[3px] bg-[#464646] text-white lg:hidden" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu" :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'" @click="isMobileMenuOpen = !isMobileMenuOpen">
+                <X v-if="isMobileMenuOpen" class="size-6" />
+                <Menu v-else class="size-6" />
+            </button>
+
+            <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="fixed inset-x-4 top-[62px] z-40 max-h-[calc(100vh-78px)] overflow-y-auto bg-white shadow-md lg:hidden">
+                <ul>
+                    <li v-for="item in navigation" :key="item.title">
+                        <div class="flex items-center" :class="isActive(item) ? 'bg-[#3f444b] text-white' : 'text-[#33373d]'">
+                            <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block px-5 py-2.5 text-base" :aria-current="isActive(item) ? 'page' : undefined">
                                 {{ item.title }}
                             </component>
-                            <button v-if="item.children" type="button" class="p-3" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
-                                <ChevronDown
-                                    class="size-5 transition"
-                                    :class="{
-                                        'rotate-180': openMobileSubmenus.includes(item.title),
-                                    }"
-                                />
+                            <button v-if="item.children" type="button" class="p-2" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
+                                <Triangle class="size-2.5 fill-current transition" :class="openMobileSubmenus.includes(item.title) ? 'rotate-0' : 'rotate-180'" />
                             </button>
                         </div>
-                        <ul v-if="item.children" v-show="openMobileSubmenus.includes(item.title)" class="pb-3 pl-4">
+                        <ul v-if="item.children" v-show="openMobileSubmenus.includes(item.title)" class="pl-4">
                             <li v-for="child in item.children" :key="child.title">
-                                <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block py-2 text-sm text-white/90">
+                                <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-2.5 text-base text-[#33373d]">
                                     {{ child.title }}
                                 </component>
                             </li>
@@ -206,7 +236,7 @@ function toggleMobileSubmenu(title: string): void {
             </nav>
         </header>
 
-        <main class="flex-1">
+        <main class="flex-1" :class="{ 'pt-16 lg:pt-28': !overlayHeader }">
             <slot />
         </main>
 
