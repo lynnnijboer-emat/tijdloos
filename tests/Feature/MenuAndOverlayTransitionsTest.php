@@ -57,6 +57,8 @@ test('the desktop submenu keeps hover, focus, click, aria-expanded and an instan
         ->toContain('@focusin="item.children && openDesktopSubmenuOnFocus($event, item.title)"')
         ->toContain("matches(':focus-visible')")
         ->toContain('if (openDesktopSubmenu.value === title) {')
+        ->toContain("document.addEventListener('pointerdown', closeDesktopSubmenuOnPointerDownOutside)")
+        ->toContain("document.removeEventListener('pointerdown', closeDesktopSubmenuOnPointerDownOutside)")
         ->toContain('@focusout="closeDesktopSubmenuOnFocusOut"')
         ->toContain('@keydown.esc="closeDesktopSubmenuInstantly"')
         ->toContain(':aria-expanded="isDesktopSubmenuOpen(item.title)"')

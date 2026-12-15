@@ -126,7 +126,12 @@ onMounted(() => {
     }
 });
 
-onBeforeUnmount(() => window.removeEventListener('scroll', updateHeroScrollState));
+onMounted(() => document.addEventListener('pointerdown', closeDesktopSubmenuOnPointerDownOutside));
+
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', updateHeroScrollState);
+    document.removeEventListener('pointerdown', closeDesktopSubmenuOnPointerDownOutside);
+});
 
 function desktopLinkClass(item: PublicNavItem): string {
     if (item.isButton) {
@@ -145,6 +150,7 @@ const hoveredDesktopSubmenu = ref<string | null>(null);
 const openDesktopSubmenu = ref<string | null>(null);
 /** Escape closes a submenu at once, without its leave transition. */
 const isClosingDesktopSubmenuInstantly = ref(false);
+const desktopNavigation = ref<HTMLElement | null>(null);
 const openMobileSubmenus = ref<string[]>([]);
 
 function isActive(item: PublicNavItem): boolean {
@@ -192,6 +198,16 @@ function closeDesktopSubmenuOnFocusOut(event: FocusEvent): void {
     }
 }
 
+/**
+ * A submenu pinned open by its toggle button closes when the visitor clicks or taps elsewhere,
+ * also in browsers that do not focus a button on click (so no focusout fires).
+ */
+function closeDesktopSubmenuOnPointerDownOutside(event: PointerEvent): void {
+    if (openDesktopSubmenu.value !== null && !desktopNavigation.value?.contains(event.target as Node | null)) {
+        openDesktopSubmenu.value = null;
+    }
+}
+
 function closeDesktopSubmenuInstantly(): void {
     isClosingDesktopSubmenuInstantly.value = true;
     hoveredDesktopSubmenu.value = null;
@@ -230,7 +246,7 @@ function toggleMobileSubmenu(title: string): void {
                     <img src="/images/logo-mark.png" alt="Tijdloos Thuis" class="size-[50px]" width="150" height="150" />
                 </Link>
 
-                <nav aria-label="Hoofdmenu">
+                <nav ref="desktopNavigation" aria-label="Hoofdmenu">
                     <ul class="flex items-center">
                         <li
                             v-for="item in navigation"
