@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
  *
  * @return array<string, string|null>
  */
-function sitemapEntries(string $xml): array
+function parsedSitemapEntries(string $xml): array
 {
     $document = simplexml_load_string($xml);
     expect($document)->not->toBeFalse();
@@ -38,7 +38,7 @@ test('the sitemap lists public pages, published projects and services with lastm
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
 
-    expect(sitemapEntries($response->getContent()))->toBe([
+    expect(parsedSitemapEntries($response->getContent()))->toBe([
         route('home') => Carbon::parse('2026-04-01 09:00:00')->toAtomString(),
         route('portfolio.index') => $project->updated_at->toAtomString(),
         route('portfolio.show', $project) => $project->updated_at->toAtomString(),
@@ -57,7 +57,7 @@ test('the sitemap excludes unpublished and scheduled projects', function () {
     Project::factory()->create(['slug' => 'concept', 'published_at' => null]);
     Project::factory()->create(['slug' => 'ingepland', 'published_at' => now()->addWeek()]);
 
-    $entries = sitemapEntries($this->get(route('sitemap'))->getContent());
+    $entries = parsedSitemapEntries($this->get(route('sitemap'))->getContent());
 
     expect($entries)->toHaveKey(route('portfolio.show', $published))
         ->not->toHaveKey(route('portfolio.show', ['project' => 'concept']))
@@ -65,7 +65,7 @@ test('the sitemap excludes unpublished and scheduled projects', function () {
 });
 
 test('the sitemap is valid without any projects or services', function () {
-    $entries = sitemapEntries($this->get(route('sitemap'))->assertOk()->getContent());
+    $entries = parsedSitemapEntries($this->get(route('sitemap'))->assertOk()->getContent());
 
     expect($entries)->toHaveKeys([route('home'), route('portfolio.index'), route('services.index'), route('contact')])
         ->and($entries[route('home')])->toBeNull();

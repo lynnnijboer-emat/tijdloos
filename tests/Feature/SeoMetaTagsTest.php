@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ServiceAudience;
+use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
 use App\Services\SeoMeta;
@@ -16,7 +17,7 @@ beforeEach(function () {
  *
  * @return array{title: string|null, canonical: string|null, meta: array<string, string>}
  */
-function serverHead(string $html): array
+function seoServerHead(string $html): array
 {
     $document = new DOMDocument;
     libxml_use_internal_errors(true);
@@ -49,7 +50,7 @@ function serverHead(string $html): array
 }
 
 test('the homepage html contains the site-wide meta tags', function () {
-    $head = serverHead($this->get(route('home'))->assertOk()->getContent());
+    $head = seoServerHead($this->get(route('home'))->assertOk()->getContent());
 
     expect($head['title'])->toBe('Tijdloos Thuis - Interieurontwerp advies & styling')
         ->and($head['canonical'])->toBe(route('home'))
@@ -74,7 +75,7 @@ test('a project page html contains its own title, description, cover image and c
         'cover_image_path' => 'wordpress/cover.jpg',
     ]);
 
-    $head = serverHead($this->get(route('portfolio.show', $project))->assertOk()->getContent());
+    $head = seoServerHead($this->get(route('portfolio.show', $project))->assertOk()->getContent());
 
     expect($head['title'])->toBe('Verbouwing Oldenzaal - Tijdloos Thuis')
         ->and($head['canonical'])->toBe(route('portfolio.show', $project))
@@ -92,7 +93,7 @@ test('a project page html contains its own title, description, cover image and c
 test('a project without content or cover image falls back to a generated description and the default image', function () {
     $project = Project::factory()->create(['title' => 'Kantoor Hengelo', 'content' => null]);
 
-    $head = serverHead($this->get(route('portfolio.show', $project))->getContent());
+    $head = seoServerHead($this->get(route('portfolio.show', $project))->getContent());
 
     expect($head['meta']['description'])->toBe('Kantoor Hengelo: een interieurproject van Tijdloos Thuis.')
         ->and($head['meta']['og:image'])->toBe(url('images/home/hero.jpg'));
@@ -106,7 +107,7 @@ test('a service page html contains its own title, description, image and canonic
         'image_path' => 'services/advies.jpg',
     ]);
 
-    $head = serverHead($this->get(route('services.show', $service))->assertOk()->getContent());
+    $head = seoServerHead($this->get(route('services.show', $service))->assertOk()->getContent());
 
     expect($head['title'])->toBe('Advies aan huis - Tijdloos Thuis')
         ->and($head['canonical'])->toBe(route('services.show', $service))
@@ -117,7 +118,7 @@ test('a service page html contains its own title, description, image and canonic
 });
 
 test('overview pages have unique titles and descriptions', function (string $routeName, array $parameters, string $title) {
-    $head = serverHead($this->get(route($routeName, $parameters))->assertOk()->getContent());
+    $head = seoServerHead($this->get(route($routeName, $parameters))->assertOk()->getContent());
 
     expect($head['title'])->toBe($title)
         ->and($head['canonical'])->toBe(route($routeName, $parameters))
@@ -132,13 +133,22 @@ test('overview pages have unique titles and descriptions', function (string $rou
 test('the canonical url of a later portfolio page keeps the page number but drops other query parameters', function () {
     Project::factory()->count(25)->create();
 
-    $head = serverHead($this->get(route('portfolio.index', ['page' => 2, 'utm_source' => 'nieuwsbrief']))->getContent());
+    $head = seoServerHead($this->get(route('portfolio.index', ['page' => 2, 'utm_source' => 'nieuwsbrief']))->getContent());
 
     expect($head['canonical'])->toBe(route('portfolio.index', ['page' => 2]));
 });
 
+test('the canonical url of a filtered portfolio page keeps the category', function () {
+    $category = Category::factory()->create(['slug' => 'keuken']);
+    Project::factory()->count(25)->hasAttached($category)->create();
+
+    $head = seoServerHead($this->get(route('portfolio.index', ['categorie' => 'keuken', 'page' => 2]))->getContent());
+
+    expect($head['canonical'])->toBe(route('portfolio.index', ['categorie' => 'keuken', 'page' => 2]));
+});
+
 test('pages without seo data use their title prop', function () {
-    $head = serverHead($this->get(route('contact'))->assertOk()->getContent());
+    $head = seoServerHead($this->get(route('contact'))->assertOk()->getContent());
 
     expect($head['title'])->toBe('Contact - Tijdloos Thuis')
         ->and($head['canonical'])->toBe(route('contact'));

@@ -81,9 +81,10 @@ class ProjectIndexController extends Controller
         ])->withViewData('seo', new SeoMeta(
             title: 'Portfolio',
             description: 'Bekijk het portfolio van Tijdloos Thuis: interieurontwerp en styling voor woningen en bedrijven, van advies tot complete metamorfose.',
-            canonical: $projects->currentPage() > 1
-                ? route('portfolio.index', ['page' => $projects->currentPage()])
-                : route('portfolio.index'),
+            canonical: route('portfolio.index', array_filter([
+                'categorie' => $activeCategory?->slug,
+                'page' => $projects->currentPage() > 1 ? $projects->currentPage() : null,
+            ])),
         ));
     }
 }
