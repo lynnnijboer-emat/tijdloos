@@ -141,7 +141,7 @@ function desktopLinkClass(item: PublicNavItem): string {
 }
 /** The submenu under the mouse pointer. */
 const hoveredDesktopSubmenu = ref<string | null>(null);
-/** The submenu opened by keyboard focus or by its toggle button. */
+/** The submenu opened by keyboard focus or pinned open by its toggle button. */
 const openDesktopSubmenu = ref<string | null>(null);
 /** Escape closes a submenu at once, without its leave transition. */
 const isClosingDesktopSubmenuInstantly = ref(false);
@@ -172,7 +172,14 @@ function hoverDesktopSubmenu(title: string | null): void {
     hoveredDesktopSubmenu.value = title;
 }
 
-function openDesktopSubmenuOnFocus(title: string): void {
+/**
+ * Only keyboard focus opens a submenu; focus from a mouse click or tap is left to hover and the toggle button.
+ */
+function openDesktopSubmenuOnFocus(event: FocusEvent, title: string): void {
+    if (!(event.target as HTMLElement).matches(':focus-visible')) {
+        return;
+    }
+
     isClosingDesktopSubmenuInstantly.value = false;
     openDesktopSubmenu.value = title;
 }
@@ -191,10 +198,14 @@ function closeDesktopSubmenuInstantly(): void {
     openDesktopSubmenu.value = null;
 }
 
+/**
+ * Toggles the pinned state only: a submenu that is open because of hover (also the emulated
+ * hover of a tap) gets pinned instead of closed.
+ */
 function toggleDesktopSubmenu(title: string): void {
     isClosingDesktopSubmenuInstantly.value = false;
 
-    if (isDesktopSubmenuOpen(title)) {
+    if (openDesktopSubmenu.value === title) {
         hoveredDesktopSubmenu.value = null;
         openDesktopSubmenu.value = null;
 
@@ -228,7 +239,7 @@ function toggleMobileSubmenu(title: string): void {
                             :class="{ 'ml-4': item.isButton }"
                             @mouseenter="item.children && hoverDesktopSubmenu(item.title)"
                             @mouseleave="hoverDesktopSubmenu(null)"
-                            @focusin="item.children && openDesktopSubmenuOnFocus(item.title)"
+                            @focusin="item.children && openDesktopSubmenuOnFocus($event, item.title)"
                             @focusout="closeDesktopSubmenuOnFocusOut"
                             @keydown.esc="closeDesktopSubmenuInstantly"
                         >

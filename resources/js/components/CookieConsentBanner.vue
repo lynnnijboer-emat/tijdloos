@@ -29,6 +29,13 @@ watch(isBannerOpen, async (isOpen, wasOpen) => {
     }
 });
 
+/**
+ * The fading banner must not take keyboard input any more (`pointer-events-none` only stops the mouse).
+ */
+function makeInert(element: Element): void {
+    element.setAttribute('inert', '');
+}
+
 function acceptCookies(): void {
     if (googleTagId.value) {
         accept(googleTagId.value);
@@ -37,7 +44,7 @@ function acceptCookies(): void {
 </script>
 
 <template>
-    <Transition v-bind="slideUpFadeOut">
+    <Transition v-bind="slideUpFadeOut" @before-leave="makeInert">
         <section
             v-if="googleTagId && isBannerOpen"
             role="region"

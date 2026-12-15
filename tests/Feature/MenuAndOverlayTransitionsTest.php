@@ -54,7 +54,9 @@ test('the desktop submenu keeps hover, focus, click, aria-expanded and an instan
 
     expect($layoutSource)
         ->toContain('@mouseenter="item.children && hoverDesktopSubmenu(item.title)"')
-        ->toContain('@focusin="item.children && openDesktopSubmenuOnFocus(item.title)"')
+        ->toContain('@focusin="item.children && openDesktopSubmenuOnFocus($event, item.title)"')
+        ->toContain("matches(':focus-visible')")
+        ->toContain('if (openDesktopSubmenu.value === title) {')
         ->toContain('@focusout="closeDesktopSubmenuOnFocusOut"')
         ->toContain('@keydown.esc="closeDesktopSubmenuInstantly"')
         ->toContain(':aria-expanded="isDesktopSubmenuOpen(item.title)"')
@@ -82,7 +84,8 @@ test('the lightbox fades in, cross-fades photos and closes at once on escape', f
 
 test('the cookie banner and whatsapp button have a transition', function () {
     expect(componentSource('components/CookieConsentBanner.vue'))
-        ->toContain('<Transition v-bind="slideUpFadeOut">')
+        ->toContain('<Transition v-bind="slideUpFadeOut" @before-leave="makeInert">')
+        ->toContain("element.setAttribute('inert', '');")
         ->and(componentSource('components/WhatsAppButton.vue'))
         ->toContain('<Transition v-bind="fade">')
         ->toContain('hasMounted.value = true;');
