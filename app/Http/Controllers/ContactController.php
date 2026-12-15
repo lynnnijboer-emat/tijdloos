@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactMessageRequest;
 use App\Mail\ContactMessageMail;
+use App\Services\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -19,7 +20,8 @@ class ContactController extends Controller
 
     public function show(): Response
     {
-        return Inertia::render('Contact');
+        return Inertia::render('Contact')
+            ->withViewData('seo', new SeoMeta(title: 'Contact', canonical: route('contact')));
     }
 
     public function store(ContactMessageRequest $request): RedirectResponse

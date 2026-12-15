@@ -118,7 +118,7 @@ test('the home page is not redirected', function () {
 });
 
 test('a trailing slash on a post request is not redirected', function () {
-    requestRawUri('/contact/', 'POST')->assertNotFound();
+    requestRawUri('/portfolio/', 'POST')->assertNotFound();
 });
 
 test('a non-get request to an unknown or old url gives a 404', function (string $url) {
