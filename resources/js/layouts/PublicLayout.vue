@@ -4,6 +4,7 @@ import type { InertiaLinkProps } from '@inertiajs/vue3';
 import { ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { toUrl } from '@/lib/utils';
 import { contact, home } from '@/routes';
 import { index as portfolioIndex } from '@/routes/portfolio';
 import { audience as servicesAudience } from '@/routes/services';
@@ -95,6 +96,22 @@ function isActive(item: PublicNavItem): boolean {
     return (item.children ?? []).some((child) => isCurrentOrParentUrl(child.href));
 }
 
+/**
+ * Wayfinder routes are Inertia pages; plain string paths point to pages that
+ * are not (yet) served by Inertia, so they need a full page load.
+ */
+function linkTag(href: PublicNavLink['href']): typeof Link | 'a' {
+    return typeof href === 'string' ? 'a' : Link;
+}
+
+function closeDesktopSubmenuOnFocusOut(event: FocusEvent): void {
+    const item = event.currentTarget as HTMLElement;
+
+    if (!item.contains(event.relatedTarget as Node | null)) {
+        openDesktopSubmenu.value = null;
+    }
+}
+
 function toggleDesktopSubmenu(title: string): void {
     openDesktopSubmenu.value = openDesktopSubmenu.value === title ? null : title;
 }
@@ -131,17 +148,20 @@ function toggleMobileSubmenu(title: string): void {
                             :key="item.title"
                             class="group relative"
                             @mouseleave="openDesktopSubmenu = null"
+                            @focusout="closeDesktopSubmenuOnFocusOut"
+                            @keydown.esc="openDesktopSubmenu = null"
                         >
                             <div class="flex items-center">
-                                <Link
-                                    :href="item.href"
+                                <component
+                                    :is="linkTag(item.href)"
+                                    :href="toUrl(item.href)"
                                     class="rounded px-3 py-2 text-sm tracking-wide uppercase transition hover:text-sand"
                                     :class="{
                                         'underline decoration-1 underline-offset-8': isActive(item),
                                     }"
                                 >
                                     {{ item.title }}
-                                </Link>
+                                </component>
                                 <button
                                     v-if="item.children"
                                     type="button"
@@ -160,9 +180,13 @@ function toggleMobileSubmenu(title: string): void {
                                 :class="openDesktopSubmenu === item.title ? 'block' : 'hidden'"
                             >
                                 <li v-for="child in item.children" :key="child.title">
-                                    <Link :href="child.href" class="block px-4 py-2 text-sm transition hover:bg-sand hover:text-brand">
+                                    <component
+                                        :is="linkTag(child.href)"
+                                        :href="toUrl(child.href)"
+                                        class="block px-4 py-2 text-sm transition hover:bg-sand hover:text-brand"
+                                    >
                                         {{ child.title }}
-                                    </Link>
+                                    </component>
                                 </li>
                             </ul>
                         </li>
@@ -195,13 +219,14 @@ function toggleMobileSubmenu(title: string): void {
                         class="border-b border-white/10 last:border-b-0"
                     >
                         <div class="flex items-center justify-between">
-                            <Link
-                                :href="item.href"
+                            <component
+                                :is="linkTag(item.href)"
+                                :href="toUrl(item.href)"
                                 class="block flex-1 py-3 tracking-wide uppercase"
                                 :class="{ 'text-sand': isActive(item) }"
                             >
                                 {{ item.title }}
-                            </Link>
+                            </component>
                             <button
                                 v-if="item.children"
                                 type="button"
@@ -224,9 +249,13 @@ function toggleMobileSubmenu(title: string): void {
                             class="pb-3 pl-4"
                         >
                             <li v-for="child in item.children" :key="child.title">
-                                <Link :href="child.href" class="block py-2 text-sm text-white/90">
+                                <component
+                                    :is="linkTag(child.href)"
+                                    :href="toUrl(child.href)"
+                                    class="block py-2 text-sm text-white/90"
+                                >
                                     {{ child.title }}
-                                </Link>
+                                </component>
                             </li>
                         </ul>
                     </li>
@@ -262,9 +291,13 @@ function toggleMobileSubmenu(title: string): void {
                     <h2 class="font-display text-lg font-semibold">Onze pagina's</h2>
                     <ul class="mt-4 space-y-2 text-sm text-white/80">
                         <li v-for="link in footerLinks" :key="link.title">
-                            <Link :href="link.href" class="transition hover:text-white">
+                            <component
+                                :is="linkTag(link.href)"
+                                :href="toUrl(link.href)"
+                                class="transition hover:text-white"
+                            >
                                 {{ link.title }}
-                            </Link>
+                            </component>
                         </li>
                     </ul>
                 </div>

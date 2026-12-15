@@ -54,3 +54,18 @@ test('the public layout links the contact details and socials from the live site
         ->toContain('https://www.linkedin.com/company/tijdloos-thuis/')
         ->not->toContain('href="#"');
 });
+
+test('the public layout links pages without an Inertia route with a full page load', function () {
+    $layoutSource = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
+
+    expect($layoutSource)
+        ->toContain("typeof href === 'string' ? 'a' : Link")
+        ->not->toContain('<Link :href="item.href"')
+        ->not->toContain('<Link :href="child.href"')
+        ->not->toContain('<Link :href="link.href"');
+
+    foreach (['/over-mij', '/particulier', '/zakelijk', '/werkwijze-particulier', '/werkwijze-zakelijk'] as $path) {
+        expect(collect(app('router')->getRoutes())->contains(fn ($route) => '/'.ltrim($route->uri(), '/') === $path))
+            ->toBeFalse("{$path} now has a route; link it via Wayfinder instead.");
+    }
+});
