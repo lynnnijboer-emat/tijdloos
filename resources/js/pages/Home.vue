@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import ContactForm from '@/components/ContactForm.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
@@ -106,12 +107,12 @@ defineProps<{
 
         <!-- Contact call-to-action -->
         <section class="bg-brand text-white">
-            <div class="mx-auto flex max-w-7xl flex-col gap-8 px-6 py-20 md:flex-row md:items-center md:justify-between lg:px-8">
+            <div class="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-2 lg:px-8">
                 <div class="max-w-2xl">
                     <h2 class="font-display text-3xl sm:text-4xl">Neem die stap!</h2>
                     <p class="mt-4 leading-relaxed text-white/85">Met een combinatie van creativiteit en functionaliteit zorg ik voor een interieur dat niet alleen mooi is, maar ook praktisch en passend bij jouw wensen. Van kleuradvies tot maatwerkoplossingen, altijd met oog voor detail en een nuchtere blik.</p>
                 </div>
-                <Link :href="contact.url()" class="inline-flex shrink-0 items-center self-start rounded-full bg-white px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-sand md:self-auto"> Neem contact op </Link>
+                <ContactForm tone="dark" />
             </div>
         </section>
     </PublicLayout>

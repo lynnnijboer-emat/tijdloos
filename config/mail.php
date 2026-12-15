@@ -115,4 +115,19 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Contact Form Recipient
+    |--------------------------------------------------------------------------
+    |
+    | Messages sent through the public contact form are mailed to this
+    | address. When it is empty, submissions are logged as a warning
+    | and no mail is sent.
+    |
+    */
+
+    'contact' => [
+        'to' => env('CONTACT_MAIL_TO'),
+    ],
+
 ];
