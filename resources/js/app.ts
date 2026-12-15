@@ -8,6 +8,11 @@ import { initializeTheme } from '@/composables/useAppearance';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
+/**
+ * Site name and tagline shared by HandleInertiaRequests.
+ */
+type SiteProps = { name: string; tagline: string };
+
 function initializeSentry(app: App): void {
     const dsn = import.meta.env.VITE_SENTRY_DSN;
 
@@ -26,7 +31,17 @@ function initializeSentry(app: App): void {
 }
 
 createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title, page) => {
+        const site = page.props.site as SiteProps | undefined;
+        const siteName = site?.name ?? appName;
+
+        // Keep in sync with App\Services\SeoMeta::resolve(), which renders the same title server-side.
+        if (title) {
+            return `${title} - ${siteName}`;
+        }
+
+        return site?.tagline ? `${siteName} - ${site.tagline}` : siteName;
+    },
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.vue`,

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ServiceAudience;
 use App\Models\Service;
+use App\Services\SeoMeta;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,6 +35,10 @@ class ServiceIndexController extends Controller
 
         return Inertia::render('Services/Index', [
             'packages' => $packages,
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'Diensten',
+            description: 'Alle diensten van Tijdloos Thuis voor particulieren en bedrijven: interieuradvies, ontwerp en styling, overzichtelijk per pakket.',
+            canonical: route('services.index'),
+        ));
     }
 }

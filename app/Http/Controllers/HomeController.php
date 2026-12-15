@@ -6,6 +6,7 @@ use App\Enums\ServiceAudience;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
+use App\Services\SeoMeta;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,7 +23,7 @@ class HomeController extends Controller
         return Inertia::render('Home', [
             'services' => $this->services(),
             'projects' => $this->latestProjects(),
-        ]);
+        ])->withViewData('seo', new SeoMeta(canonical: route('home')));
     }
 
     /**

@@ -30,7 +30,21 @@
             }
         </style>
 
-        <title data-inertia>{{ config('app.name', 'Laravel') }}</title>
+        @php($meta = (isset($seo) && $seo instanceof \App\Services\SeoMeta ? $seo : \App\Services\SeoMeta::forPage($page))->resolve())
+        <title data-inertia>{{ $meta['title'] }}</title>
+        <meta name="description" content="{{ $meta['description'] }}">
+        <link rel="canonical" href="{{ $meta['canonical'] }}">
+        <meta property="og:site_name" content="{{ $meta['site_name'] }}">
+        <meta property="og:locale" content="{{ $meta['locale'] }}">
+        <meta property="og:type" content="{{ $meta['type'] }}">
+        <meta property="og:title" content="{{ $meta['title'] }}">
+        <meta property="og:description" content="{{ $meta['description'] }}">
+        <meta property="og:url" content="{{ $meta['canonical'] }}">
+        <meta property="og:image" content="{{ $meta['image'] }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="{{ $meta['title'] }}">
+        <meta name="twitter:description" content="{{ $meta['description'] }}">
+        <meta name="twitter:image" content="{{ $meta['image'] }}">
 
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
