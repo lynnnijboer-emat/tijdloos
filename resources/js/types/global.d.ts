@@ -16,6 +16,8 @@ declare module '@inertiajs/core' {
             };
             auth: Auth;
             sidebarOpen: boolean;
+            whatsappUrl: string | null;
+            googleTagId: string | null;
             [key: string]: unknown;
         };
     }

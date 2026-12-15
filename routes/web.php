@@ -39,6 +39,8 @@ Route::inertia('zakelijk', 'Pages/Business')->name('pages.business');
 Route::inertia('werkwijze-particulier', 'Pages/ProcessIndividuals')->name('pages.process.individuals');
 Route::inertia('werkwijze-zakelijk', 'Pages/ProcessBusiness')->name('pages.process.business');
 
+Route::inertia('privacy', 'Privacy')->name('privacy');
+
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
 });

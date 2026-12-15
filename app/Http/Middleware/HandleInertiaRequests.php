@@ -46,6 +46,34 @@ class HandleInertiaRequests extends Middleware
                 ],
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'whatsappUrl' => $this->whatsappUrl(),
+            'googleTagId' => $this->googleTagId(),
         ];
+    }
+
+    /**
+     * The wa.me link for the floating WhatsApp button, or null when no number is configured.
+     */
+    private function whatsappUrl(): ?string
+    {
+        $number = preg_replace(['/\D+/', '/^00/'], '', (string) config('services.whatsapp.number'));
+
+        if ($number === null || $number === '') {
+            return null;
+        }
+
+        $message = trim((string) config('services.whatsapp.message'));
+
+        return 'https://wa.me/'.$number.($message === '' ? '' : '?text='.rawurlencode($message));
+    }
+
+    /**
+     * The Google tag ID, or null when analytics is not configured (no consent banner, no tracking).
+     */
+    private function googleTagId(): ?string
+    {
+        $tagId = strtoupper(trim((string) config('services.google_tag.id')));
+
+        return preg_match('/^[A-Z]{1,3}-[A-Z0-9]+$/', $tagId) === 1 ? $tagId : null;
     }
 }
