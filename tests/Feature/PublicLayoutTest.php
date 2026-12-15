@@ -13,7 +13,7 @@ test('public pages render an Inertia page that uses the public layout', function
         ->toContain("import PublicLayout from '@/layouts/PublicLayout.vue'")
         ->toContain('<PublicLayout');
 })->with([
-    'home' => ['/', 'Welcome'],
+    'home' => ['/', 'Home'],
     'portfolio' => ['/portfolio', 'Placeholder'],
     'pakketten particulier' => ['/diensten/particulier', 'Placeholder'],
     'pakketten zakelijk' => ['/diensten/zakelijk', 'Placeholder'],

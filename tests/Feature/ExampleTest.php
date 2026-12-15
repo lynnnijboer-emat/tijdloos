@@ -6,5 +6,5 @@ test('returns a successful response', function () {
     $response = $this->get(route('home'));
 
     $response->assertOk();
-    $response->assertInertia(fn (Assert $page) => $page->component('Welcome'));
+    $response->assertInertia(fn (Assert $page) => $page->component('Home'));
 });
