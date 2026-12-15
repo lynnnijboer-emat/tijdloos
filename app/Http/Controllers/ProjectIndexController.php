@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Project;
+use App\Services\ImageVariants;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class ProjectIndexController extends Controller
      *
      * A page number beyond the last page redirects to the last page.
      */
-    public function __invoke(Request $request): Response|RedirectResponse
+    public function __invoke(Request $request, ImageVariants $imageVariants): Response|RedirectResponse
     {
         $categories = Category::query()
             ->whereHas('projects', function (Builder $query): void {
@@ -58,6 +59,7 @@ class ProjectIndexController extends Controller
             'cover_image_url' => $project->cover_image_path !== null
                 ? Storage::disk('public')->url($project->cover_image_path)
                 : null,
+            'cover_image_srcset' => $imageVariants->srcset($project->cover_image_path),
             'categories' => $project->categories
                 ->map(fn (Category $category): array => [
                     'name' => $category->name,

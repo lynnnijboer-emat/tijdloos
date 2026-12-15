@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import { show as serviceShow } from '@/routes/services';
 import type { ServiceCard } from '@/types/services';
 
@@ -11,11 +12,12 @@ defineProps<{
 <template>
     <Link :href="serviceShow.url(service.slug)" class="group bg-sand flex flex-col overflow-hidden transition hover:shadow-lg">
         <div class="bg-stone aspect-[4/3] overflow-hidden">
-            <img
+            <ResponsiveImage
                 v-if="service.image_url"
                 :src="service.image_url"
+                :srcset="service.image_srcset"
+                sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw"
                 :alt="service.title"
-                loading="lazy"
                 class="size-full object-cover transition duration-500 group-hover:scale-105"
             />
         </div>

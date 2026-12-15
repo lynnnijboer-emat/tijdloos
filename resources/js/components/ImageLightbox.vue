@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import ResponsiveImage from '@/components/ResponsiveImage.vue';
 
 export type LightboxImage = {
     id: number;
     url: string;
+    srcset: string;
     alt: string;
 };
 
@@ -138,10 +140,13 @@ onBeforeUnmount(() => {
             </button>
 
             <figure class="flex max-h-full max-w-6xl flex-col items-center">
-                <img
+                <ResponsiveImage
                     :key="activeImage.id"
                     :src="activeImage.url"
+                    :srcset="activeImage.srcset"
+                    sizes="(min-width: 72rem) 72rem, 100vw"
                     :alt="activeImage.alt"
+                    eager
                     class="max-h-[80vh] w-auto object-contain"
                 />
                 <figcaption class="mt-3 text-center text-sm text-white/80" aria-live="polite">

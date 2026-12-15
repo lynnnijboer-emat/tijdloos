@@ -30,6 +30,7 @@ test('the services overview groups services per package ordered by sort order', 
                 ->where('title', 'Zakelijk advies')
                 ->where('slug', 'zakelijk-advies')
                 ->where('image_url', fn (string $url): bool => str_ends_with($url, '/storage/wordpress/zakelijk.jpg'))
+                ->where('image_srcset', '')
             )
         );
 });

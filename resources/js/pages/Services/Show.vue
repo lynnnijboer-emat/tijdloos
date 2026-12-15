@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
@@ -63,8 +64,10 @@ defineProps<{
             </div>
 
             <div v-if="service.image_url">
-                <img
+                <ResponsiveImage
                     :src="service.image_url"
+                    :srcset="service.image_srcset"
+                    sizes="(min-width: 1024px) 36rem, 100vw"
                     :alt="service.title"
                     class="w-full object-cover"
                 />

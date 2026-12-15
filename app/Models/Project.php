@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\GeneratesImageVariants;
 use Carbon\CarbonImmutable;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Project extends Model
 {
+    use GeneratesImageVariants;
+
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
@@ -36,6 +39,14 @@ class Project extends Model
         'cover_image_path',
         'published_at',
     ];
+
+    /**
+     * @return list<string>
+     */
+    public function imageVariantAttributes(): array
+    {
+        return ['cover_image_path'];
+    }
 
     /**
      * @return array<string, string>
