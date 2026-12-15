@@ -80,7 +80,7 @@ const filterVisitOptions = {
 
 const gridLoadingClass = computed(() => [
     'transition-opacity ease-soft motion-reduce:transition-none',
-    isLoadingProjects.value ? 'opacity-40 duration-200' : 'opacity-100 duration-500',
+    isLoadingProjects.value ? 'opacity-40 duration-200' : 'opacity-100 duration-(--duration-hover)',
     hasChangedProjects.value ? 'animate-in fade-in motion-reduce:animate-none' : '',
 ]);
 
