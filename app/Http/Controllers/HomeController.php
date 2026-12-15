@@ -44,13 +44,13 @@ class HomeController extends Controller
     }
 
     /**
-     * @return list<array{title: string, slug: string, cover_image_url: string|null, categories: list<string>}>
+     * @return list<array{title: string, slug: string, cover_image_url: string|null, categories: list<array{name: string, slug: string}>}>
      */
     private function latestProjects(): array
     {
         $projects = Project::query()
             ->published()
-            ->with('categories:id,name')
+            ->with('categories:id,name,slug')
             ->latest('published_at')
             ->latest('id')
             ->limit(self::LatestProjectsCount)
@@ -62,7 +62,12 @@ class HomeController extends Controller
                     ? Storage::disk('public')->url($project->cover_image_path)
                     : null,
                 'categories' => array_values(
-                    $project->categories->map(fn (Category $category): string => $category->name)->all(),
+                    $project->categories
+                        ->map(fn (Category $category): array => [
+                            'name' => $category->name,
+                            'slug' => $category->slug,
+                        ])
+                        ->all(),
                 ),
             ]);
 

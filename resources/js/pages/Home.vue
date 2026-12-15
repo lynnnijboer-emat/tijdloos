@@ -7,11 +7,16 @@ type ServiceCard = {
     slug: string;
 };
 
+type ProjectCategory = {
+    name: string;
+    slug: string;
+};
+
 type ProjectCard = {
     title: string;
     slug: string;
     cover_image_url: string | null;
-    categories: string[];
+    categories: ProjectCategory[];
 };
 
 defineProps<{
@@ -21,7 +26,7 @@ defineProps<{
 </script>
 
 <template>
-    <PublicLayout title="Home">
+    <PublicLayout>
         <!-- Hero -->
         <section class="bg-ink relative isolate flex min-h-[80vh] items-end overflow-hidden">
             <img
@@ -56,7 +61,7 @@ defineProps<{
                         <p>Met een combinatie van creativiteit en functionaliteit zorg ik voor een interieur dat niet alleen mooi is, maar ook praktisch en passend bij jouw wensen. Van kleuradvies tot maatwerkoplossingen, altijd met oog voor detail en een nuchtere blik.</p>
                         <p>Ben je benieuwd wat ik voor je kan betekenen? Neem gerust contact op!</p>
                     </div>
-                    <Link href="/over-mij" class="border-brand text-brand hover:bg-brand mt-8 inline-flex items-center rounded-full border px-8 py-3 text-sm font-semibold tracking-wide transition hover:text-white"> Meer over mij </Link>
+                    <a href="/over-mij" class="border-brand text-brand hover:bg-brand mt-8 inline-flex items-center rounded-full border px-8 py-3 text-sm font-semibold tracking-wide transition hover:text-white"> Meer over mij </a>
                 </div>
             </div>
         </section>
@@ -103,10 +108,10 @@ defineProps<{
                             <ul v-if="project.categories.length > 0" class="mt-2 flex flex-wrap gap-2">
                                 <li
                                     v-for="category in project.categories"
-                                    :key="category"
+                                    :key="category.slug"
                                     class="text-ink-soft rounded-full bg-white px-3 py-1 text-xs"
                                 >
-                                    {{ category }}
+                                    {{ category.name }}
                                 </li>
                             </ul>
                         </Link>

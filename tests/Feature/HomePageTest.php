@@ -42,7 +42,7 @@ test('the homepage lists private services ordered by sort order', function () {
 test('the homepage shows the six newest published projects with categories', function () {
     Storage::fake('public');
 
-    $category = Category::factory()->create(['name' => 'Particulier']);
+    $category = Category::factory()->create(['name' => 'Particulier', 'slug' => 'particulier']);
 
     $newest = Project::factory()->create([
         'title' => 'Keukenontwerp Lonneker',
@@ -68,7 +68,7 @@ test('the homepage shows the six newest published projects with categories', fun
                 'title' => 'Keukenontwerp Lonneker',
                 'slug' => 'keukenontwerp-lonneker',
                 'cover_image_url' => Storage::disk('public')->url('wordpress/keuken.jpg'),
-                'categories' => ['Particulier'],
+                'categories' => [['name' => 'Particulier', 'slug' => 'particulier']],
             ])
             ->where('projects.1.cover_image_url', null)
             ->where('projects.1.categories', [])
