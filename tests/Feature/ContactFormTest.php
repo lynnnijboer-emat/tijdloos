@@ -4,12 +4,10 @@ use App\Http\Controllers\ContactController;
 use App\Mail\ContactMessageMail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     Mail::fake();
-    RateLimiter::clear('contact');
     config(['mail.contact.to' => 'info@example.test']);
 });
 
@@ -65,7 +63,7 @@ test('a submission from the homepage redirects back to the homepage', function (
 
 test('the mail contains every field of the submission', function () {
     $mail = new ContactMessageMail(
-        firstName: 'Anna',
+        firstName: 'Anna [link](https://phish.example)',
         lastName: 'de Vries',
         email: 'anna@example.test',
         body: "Eerste regel\n[klik hier](https://example.test) <script>alert(1)</script>",
@@ -77,7 +75,8 @@ test('the mail contains every field of the submission', function () {
         ->assertSeeInHtml('Eerste regel<br>', false)
         ->assertSeeInHtml('[klik hier](https://example.test)', false)
         ->assertDontSeeInHtml('<script>', false)
-        ->assertDontSeeInHtml('<a href="https://example.test"', false);
+        ->assertDontSeeInHtml('<a href="https://example.test"', false)
+        ->assertDontSeeInHtml('<a href="https://phish.example"', false);
 });
 
 test('each field is required with a Dutch error message', function (string $field, string $message) {
@@ -139,6 +138,20 @@ test('submissions are rate limited per IP address', function () {
         ->assertSessionHasNoErrors();
 
     Mail::assertQueuedCount(11);
+});
+
+test('a global cap limits submissions even when every request has another IP address', function () {
+    foreach (range(1, 100) as $attempt) {
+        $this->withServerVariables(['REMOTE_ADDR' => "10.0.1.{$attempt}"])
+            ->post(route('contact.store'), validContactMessage())
+            ->assertSessionHasNoErrors();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.1'])
+        ->post(route('contact.store'), validContactMessage())
+        ->assertSessionHasErrors('form');
+
+    Mail::assertQueuedCount(100);
 });
 
 test('no mail is sent and a warning is logged when no recipient is configured', function () {

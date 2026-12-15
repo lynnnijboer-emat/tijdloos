@@ -37,16 +37,19 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Limit contact form submissions per IP address to slow down spam.
+     * Limit contact form submissions per IP address to slow down spam, plus a global cap
+     * because the client IP can be spoofed while all proxies are trusted.
      */
     protected function configureRateLimiting(): void
     {
-        RateLimiter::for('contact', fn (Request $request): Limit => Limit::perHour(10)
-            ->by((string) $request->ip())
-            ->response(fn (): RedirectResponse => back()->withErrors([
-                'form' => 'Je hebt al een paar berichten verstuurd. Probeer het later opnieuw.',
-            ])),
-        );
+        $tooManyMessages = fn (): RedirectResponse => back()->withErrors([
+            'form' => 'Je hebt al een paar berichten verstuurd. Probeer het later opnieuw.',
+        ]);
+
+        RateLimiter::for('contact', fn (Request $request): array => [
+            Limit::perHour(10)->by('ip:'.$request->ip())->response($tooManyMessages),
+            Limit::perHour(100)->by('global')->response($tooManyMessages),
+        ]);
     }
 
     /**

@@ -3,14 +3,10 @@
 
 Er is een bericht verstuurd via het contactformulier op de website.
 
-**Voornaam:** {{ $firstName }}<br>
-**Achternaam:** {{ $lastName }}<br>
-**E-mail:** {{ $email }}
+{{-- Raw HTML blocks, so the visitor's input is never interpreted as Markdown. --}}
+<div><strong>Voornaam:</strong> {{ $firstName }}<br><strong>Achternaam:</strong> {{ $lastName }}<br><strong>E-mail:</strong> {{ $email }}</div>
 
-**Bericht:**
+<div><strong>Bericht:</strong><br>{!! nl2br(e($body), false) !!}</div>
 
-{{-- Raw HTML block, so the visitor's text is never interpreted as Markdown. --}}
-<div class="panel-content">{!! nl2br(e($body), false) !!}</div>
-
-Beantwoord deze e-mail om {{ $fullName }} direct te antwoorden.
+<div>Beantwoord deze e-mail om {{ $fullName }} direct te antwoorden.</div>
 </x-mail::message>
