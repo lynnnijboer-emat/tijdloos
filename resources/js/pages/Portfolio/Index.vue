@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
@@ -39,15 +39,25 @@ const props = defineProps<{
     activeCategory: string | null;
 }>();
 
+const page = usePage();
+
 /**
  * True while a filter or pagination request runs; the grid dims until the new projects
- * arrive and then fades back in. Inertia fires `finish` after success, errors, network
- * failures and cancelled visits alike, so the grid never stays dimmed.
+ * arrive. Inertia fires `finish` after success, errors, network failures and cancelled
+ * visits alike, so the grid never stays dimmed.
  */
 const isLoadingProjects = ref(false);
 
+/**
+ * Set by the first filter or pagination visit. From then on the grid (keyed on the URL)
+ * fades in whenever new projects replace it, also after a fast or cached response; the
+ * first page load is left to the regular entrance animations.
+ */
+const hasChangedProjects = ref(false);
+
 function startLoadingProjects(): void {
     isLoadingProjects.value = true;
+    hasChangedProjects.value = true;
 }
 
 function stopLoadingProjects(): void {
@@ -64,6 +74,7 @@ const filterVisitOptions = {
 const gridLoadingClass = computed(() => [
     'transition-opacity ease-soft motion-reduce:transition-none',
     isLoadingProjects.value ? 'opacity-40 duration-200' : 'opacity-100 duration-500',
+    hasChangedProjects.value ? 'animate-in fade-in motion-reduce:animate-none' : '',
 ]);
 
 function filterHref(categorySlug: string | null): string {
@@ -100,9 +111,9 @@ function filterButtonClass(isActive: boolean): string {
                 </Link>
             </nav>
 
-            <p v-if="projects.data.length === 0" class="text-center text-ink-soft" :class="gridLoadingClass" :aria-busy="isLoadingProjects">Er zijn nog geen projecten om te tonen.</p>
+            <p v-if="projects.data.length === 0" :key="page.url" class="text-center text-ink-soft" :class="gridLoadingClass" :aria-busy="isLoadingProjects">Er zijn nog geen projecten om te tonen.</p>
 
-            <ul v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="gridLoadingClass" :aria-busy="isLoadingProjects">
+            <ul v-else :key="page.url" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="gridLoadingClass" :aria-busy="isLoadingProjects">
                 <li v-for="project in projects.data" :key="project.id">
                     <Link :href="projectHref(project.slug)" class="group block overflow-hidden bg-sand">
                         <div class="aspect-[4/3] overflow-hidden bg-stone">

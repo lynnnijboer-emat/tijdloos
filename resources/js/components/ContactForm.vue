@@ -38,11 +38,14 @@ const buttonClass = computed(() => ['inline-flex items-center rounded-full px-8 
 
 <template>
     <Form :action="store()" :options="{ preserveScroll: true }" reset-on-success class="grid gap-6 sm:grid-cols-2" novalidate v-slot="{ errors, processing }">
-        <Transition enter-active-class="transition-opacity duration-500 ease-soft motion-reduce:transition-none" enter-from-class="opacity-0">
-            <div v-if="successMessage" role="status" class="border-l-4 bg-white px-4 py-3 text-ink sm:col-span-2" :class="isDark ? 'border-sand' : 'border-brand'">
-                {{ successMessage }}
-            </div>
-        </Transition>
+        <!-- The live region stays mounted (hidden while empty) so screen readers announce the message reliably. -->
+        <div role="status" class="empty:hidden sm:col-span-2">
+            <Transition enter-active-class="transition-opacity duration-500 ease-soft motion-reduce:transition-none" enter-from-class="opacity-0">
+                <div v-if="successMessage" class="border-l-4 bg-white px-4 py-3 text-ink" :class="isDark ? 'border-sand' : 'border-brand'">
+                    {{ successMessage }}
+                </div>
+            </Transition>
+        </div>
 
         <p v-if="errors.form" role="alert" class="sm:col-span-2" :class="errorClass">
             {{ errors.form }}
