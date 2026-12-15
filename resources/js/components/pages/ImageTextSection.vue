@@ -26,8 +26,8 @@ withDefaults(
             :class="{ 'md:order-last': imageRight }"
         />
         <div class="text-ink-soft">
-            <p class="font-script text-3xl text-brand">{{ label }}</p>
-            <h2 class="mt-2 font-display text-3xl text-ink sm:text-4xl">{{ heading }}</h2>
+            <p v-reveal="{ fade: true }" class="font-script text-3xl text-brand">{{ label }}</p>
+            <h2 v-reveal="{ delay: 120, fade: true }" class="mt-2 font-display text-3xl text-ink sm:text-4xl">{{ heading }}</h2>
             <div class="mt-6 space-y-4 leading-relaxed">
                 <slot />
             </div>

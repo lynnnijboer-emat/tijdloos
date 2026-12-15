@@ -13,8 +13,8 @@ defineProps<{
 <template>
     <PublicLayout title="Diensten">
         <section class="bg-sand px-6 py-20 text-center">
-            <p class="font-script text-brand text-3xl">Wat ik voor je kan doen</p>
-            <h1 class="font-display text-ink mt-2 text-4xl md:text-5xl">Diensten</h1>
+            <p v-reveal="{ fade: true }" class="font-script text-brand text-3xl">Wat ik voor je kan doen</p>
+            <h1 v-reveal="{ delay: 120, fade: true }" class="font-display text-ink mt-2 text-4xl md:text-5xl">Diensten</h1>
         </section>
 
         <section
