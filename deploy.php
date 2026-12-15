@@ -126,14 +126,26 @@ function deployEnv(string $name, ?string $default = null): ?string
 $deployHost = deployEnv('DEPLOY_HOST');
 
 if ($deployHost !== null) {
+    foreach (['DEPLOY_USER', 'DEPLOY_PATH'] as $requiredSetting) {
+        if (deployEnv($requiredSetting) === null) {
+            throw new \RuntimeException("{$requiredSetting} must be set when DEPLOY_HOST is set.");
+        }
+    }
+
     $host = host($deployHost)
         ->set('remote_user', deployEnv('DEPLOY_USER'))
         ->set('deploy_path', deployEnv('DEPLOY_PATH'))
         ->set('web_root', deployEnv('DEPLOY_WEB_ROOT', '{{deploy_path}}/public_html'))
         ->set('manage_crontab', deployEnv('DEPLOY_CRONTAB', 'true') !== 'false');
 
-    if (deployEnv('DEPLOY_PORT') !== null) {
-        $host->set('port', (int) deployEnv('DEPLOY_PORT'));
+    $deployPort = deployEnv('DEPLOY_PORT');
+
+    if ($deployPort !== null) {
+        if (! ctype_digit($deployPort)) {
+            throw new \RuntimeException("DEPLOY_PORT must be a number, got \"{$deployPort}\".");
+        }
+
+        $host->set('port', (int) $deployPort);
     }
 
     if (deployEnv('DEPLOY_PHP') !== null) {
@@ -201,6 +213,8 @@ task('deploy:scheduler', function (): void {
     if (! str_contains($currentCrontab, 'schedule:run')) {
         info('[scheduler] Adding scheduler cron entry');
         run("(crontab -l 2>/dev/null; echo '* * * * * cd {$deployPath}/current && {$php} artisan schedule:run >> /dev/null 2>&1') | crontab -");
+    } elseif (! str_contains($currentCrontab, "{$php} artisan schedule:run")) {
+        warning("[scheduler] Cron entry exists but does not use {$php}: update it with `crontab -e`");
     } else {
         info('[scheduler] Cron entry already exists');
     }
@@ -225,7 +239,10 @@ task('deploy:public_html', function (): void {
         run("mv {$publicHtml} {$publicHtml}_old");
     }
 
-    run("ln -nfs {{deploy_path}}/current/public {$publicHtml}");
+    // Relative target for the default location, so the link survives hosts where
+    // SSH and the web server see the webspace under different mount paths.
+    $target = $publicHtml === '{{deploy_path}}/public_html' ? 'current/public' : '{{deploy_path}}/current/public';
+    run("ln -nfs {$target} {$publicHtml}");
 
     $after = run("ls -la {$publicHtml} 2>&1");
     info("[public_html] After: {$after}");
