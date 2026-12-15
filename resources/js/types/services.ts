@@ -9,6 +9,7 @@ export type ServiceCard = {
     title: string;
     slug: string;
     image_url: string | null;
+    image_srcset: string;
 };
 
 export type ServicePackage = {
@@ -25,4 +26,5 @@ export type ServiceDetail = {
     expectations: string[];
     features: string[];
     image_url: string | null;
+    image_srcset: string;
 };

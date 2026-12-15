@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Review;
 use App\Models\Service;
 use App\Services\SeoMeta;
+use App\Services\ImageVariants;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,11 +25,11 @@ class HomeController extends Controller
      */
     private const int ReviewsCount = 6;
 
-    public function __invoke(): Response
+    public function __invoke(ImageVariants $imageVariants): Response
     {
         return Inertia::render('Home', [
             'services' => $this->services(),
-            'projects' => $this->latestProjects(),
+            'projects' => $this->latestProjects($imageVariants),
             'reviews' => $this->reviews(),
             'maxReviewRating' => Review::MaxRating,
             'writeReviewUrl' => $this->writeReviewUrl(),
@@ -79,9 +80,9 @@ class HomeController extends Controller
     }
 
     /**
-     * @return list<array{title: string, slug: string, cover_image_url: string|null, categories: list<array{name: string, slug: string}>}>
+     * @return list<array{title: string, slug: string, cover_image_url: string|null, cover_image_srcset: string, categories: list<array{name: string, slug: string}>}>
      */
-    private function latestProjects(): array
+    private function latestProjects(ImageVariants $imageVariants): array
     {
         $projects = Project::query()
             ->published()
@@ -96,6 +97,7 @@ class HomeController extends Controller
                 'cover_image_url' => $project->cover_image_path !== null
                     ? Storage::disk('public')->url($project->cover_image_path)
                     : null,
+                'cover_image_srcset' => $imageVariants->srcset($project->cover_image_path),
                 'categories' => array_values(
                     $project->categories
                         ->map(fn (Category $category): array => [

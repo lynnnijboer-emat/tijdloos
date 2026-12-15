@@ -41,6 +41,7 @@ class ServiceShowController extends Controller
                 'expectations' => $this->filledItems($service->expectations),
                 'features' => $this->filledItems($service->features),
                 'image_url' => $service->imageUrl(),
+                'image_srcset' => $service->imageSrcset(),
             ],
             'otherServices' => $otherServices,
         ])->withViewData('seo', new SeoMeta(

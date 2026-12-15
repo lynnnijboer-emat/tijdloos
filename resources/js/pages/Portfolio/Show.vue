@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ImageLightbox from '@/components/ImageLightbox.vue';
 import type { LightboxImage } from '@/components/ImageLightbox.vue';
+import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { index as portfolioIndex } from '@/routes/portfolio';
@@ -14,6 +15,7 @@ defineProps<{
         slug: string;
         content: string;
         coverImageUrl: string | null;
+        coverImageSrcset: string;
         images: LightboxImage[];
     };
 }>();
@@ -25,10 +27,13 @@ const activeImageIndex = ref<number | null>(null);
     <PublicLayout :title="project.title">
         <article>
             <header class="bg-sand relative flex min-h-72 items-end sm:min-h-96">
-                <img
+                <ResponsiveImage
                     v-if="project.coverImageUrl"
                     :src="project.coverImageUrl"
+                    :srcset="project.coverImageSrcset"
+                    sizes="100vw"
                     alt=""
+                    eager
                     class="absolute inset-0 size-full object-cover"
                 />
                 <div
@@ -76,10 +81,11 @@ const activeImageIndex = ref<number | null>(null);
                                 :aria-label="`Foto ${index + 1} van ${project.images.length} vergroten${image.alt ? `: ${image.alt}` : ''}`"
                                 @click="activeImageIndex = index"
                             >
-                                <img
+                                <ResponsiveImage
                                     :src="image.url"
+                                    :srcset="image.srcset"
+                                    sizes="(min-width: 1024px) 18rem, (min-width: 640px) 33vw, 50vw"
                                     :alt="image.alt"
-                                    loading="lazy"
                                     class="size-full object-cover transition duration-300 group-hover:scale-105"
                                 />
                             </button>

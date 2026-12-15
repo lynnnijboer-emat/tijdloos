@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import ContactForm from '@/components/ContactForm.vue';
+import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { about as aboutPage } from '@/routes/pages';
@@ -21,6 +22,7 @@ type ProjectCard = {
     title: string;
     slug: string;
     cover_image_url: string | null;
+    cover_image_srcset: string;
     categories: ProjectCategory[];
 };
 
@@ -50,7 +52,7 @@ function formatReviewDate(date: string): string {
     <PublicLayout>
         <!-- Hero -->
         <section class="relative isolate flex min-h-[80vh] items-end overflow-hidden bg-ink">
-            <img src="/images/home/hero.jpg" alt="" class="absolute inset-0 -z-10 size-full object-cover" />
+            <img src="/images/home/hero.jpg" alt="" fetchpriority="high" class="absolute inset-0 -z-10 size-full object-cover" />
             <div class="absolute inset-0 -z-10 bg-black/55" />
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 pt-40 pb-20 md:flex-row md:items-end md:justify-between lg:px-8">
                 <h1 class="max-w-3xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Creatieve interieurs met een praktische twist</h1>
@@ -104,7 +106,7 @@ function formatReviewDate(date: string): string {
                     <li v-for="project in projects" :key="project.slug">
                         <Link :href="portfolioShow.url(project.slug)" class="group block">
                             <div class="aspect-[4/3] overflow-hidden bg-stone">
-                                <img v-if="project.cover_image_url" :src="project.cover_image_url" :alt="project.title" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" />
+                                <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="size-full object-cover transition duration-500 group-hover:scale-105" />
                             </div>
                             <h3 class="mt-4 text-lg font-semibold text-ink group-hover:text-brand">
                                 {{ project.title }}

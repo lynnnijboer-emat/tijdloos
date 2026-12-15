@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Concerns\GeneratesImageVariants;
 use App\Enums\ServiceAudience;
+use App\Services\ImageVariants;
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +26,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class Service extends Model
 {
+    use GeneratesImageVariants;
+
     /** @use HasFactory<ServiceFactory> */
     use HasFactory;
 
@@ -50,6 +54,14 @@ class Service extends Model
     ];
 
     /**
+     * @return list<string>
+     */
+    public function imageVariantAttributes(): array
+    {
+        return ['image_path'];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -72,9 +84,17 @@ class Service extends Model
     }
 
     /**
+     * `srcset` value with the responsive variants of the service image (empty without variants).
+     */
+    public function imageSrcset(): string
+    {
+        return app(ImageVariants::class)->srcset($this->image_path);
+    }
+
+    /**
      * Minimal representation used for service cards.
      *
-     * @return array{title: string, slug: string, image_url: string|null}
+     * @return array{title: string, slug: string, image_url: string|null, image_srcset: string}
      */
     public function toCard(): array
     {
@@ -82,6 +102,7 @@ class Service extends Model
             'title' => $this->title,
             'slug' => $this->slug,
             'image_url' => $this->imageUrl(),
+            'image_srcset' => $this->imageSrcset(),
         ];
     }
 

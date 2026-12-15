@@ -18,7 +18,7 @@ test('a package page lists only services of that audience ordered by sort order'
             ->where('services.0.slug', 'zakelijk-a')
             ->where('services.1.slug', 'zakelijk-b')
             ->has('services.0', fn (Assert $service) => $service
-                ->hasAll(['title', 'slug', 'image_url'])
+                ->hasAll(['title', 'slug', 'image_url', 'image_srcset'])
             )
         );
 });

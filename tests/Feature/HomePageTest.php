@@ -70,6 +70,7 @@ test('the homepage shows the six newest published projects with categories', fun
                 'title' => 'Keukenontwerp Lonneker',
                 'slug' => 'keukenontwerp-lonneker',
                 'cover_image_url' => Storage::disk('public')->url('wordpress/keuken.jpg'),
+                'cover_image_srcset' => '',
                 'categories' => [['name' => 'Particulier', 'slug' => 'particulier']],
             ])
             ->where('projects.1.cover_image_url', null)

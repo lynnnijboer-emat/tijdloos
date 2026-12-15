@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\GeneratesImageVariants;
 use Database\Factories\ProjectImageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ProjectImage extends Model
 {
+    use GeneratesImageVariants;
+
     /** @use HasFactory<ProjectImageFactory> */
     use HasFactory;
 
@@ -28,6 +31,14 @@ class ProjectImage extends Model
         'alt',
         'sort_order',
     ];
+
+    /**
+     * @return list<string>
+     */
+    public function imageVariantAttributes(): array
+    {
+        return ['path'];
+    }
 
     /**
      * @return BelongsTo<Project, $this>

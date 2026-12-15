@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /*
@@ -39,3 +40,34 @@ pest()->extend(TestCase::class)
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Binary contents of a real image of the given size, drawn with GD.
+ */
+function fakeImageContents(int $width, int $height, string $format = 'jpeg'): string
+{
+    $image = imagecreatetruecolor(max(1, $width), max(1, $height));
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 200, 120, 80));
+
+    ob_start();
+
+    match ($format) {
+        'png' => imagepng($image),
+        default => imagejpeg($image),
+    };
+
+    return (string) ob_get_clean();
+}
+
+/**
+ * The expected srcset of an image whose variants have the given widths.
+ *
+ * @param  list<int>  $widths
+ */
+function expectedSrcset(string $path, array $widths): string
+{
+    return implode(', ', array_map(
+        fn (int $width): string => Storage::disk('public')->url("variants/{$path}/{$width}.webp")." {$width}w",
+        $widths,
+    ));
+}
