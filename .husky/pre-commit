@@ -1,1 +1,18 @@
-npx lint-staged
+# lint-staged runs ESLint, whose import resolver (eslint-import-resolver-typescript
+# -> unrs-resolver, checked below) needs a native binary for the
+# OS that installed node_modules. When node_modules was installed by DDEV
+# (Linux binaries) and we commit on the host, run lint-staged in the DDEV web
+# container instead. Linked git worktrees are not mounted by DDEV, so they
+# always run locally (install node_modules in the worktree itself).
+if [ -n "$IS_DDEV_PROJECT" ] || node -e "require('unrs-resolver')" >/dev/null 2>&1; then
+    npx lint-staged
+elif command -v ddev >/dev/null 2>&1 && [ "$(git rev-parse --path-format=absolute --git-dir)" = "$(git rev-parse --path-format=absolute --git-common-dir)" ]; then
+    # Flush Mutagen so the container sees the staged files, and the host sees its fixes.
+    if ! { ddev mutagen sync && ddev exec npx lint-staged && ddev mutagen sync; }; then
+        echo "pre-commit: lint-staged via DDEV failed; is DDEV running ('ddev start')? Or run 'npm install' on the host." >&2
+        exit 1
+    fi
+else
+    echo "pre-commit: node_modules has no native binaries for this OS; run 'npm install' here or use DDEV." >&2
+    exit 1
+fi
