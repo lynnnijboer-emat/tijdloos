@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Services;
 
 use DOMDocument;
 use DOMElement;
@@ -15,7 +15,17 @@ class HtmlSanitizer
      * @var list<string>
      */
     private const array ALLOWED_TAGS = [
-        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a', 'h2', 'h3', 'h4', 'blockquote', 'span',
+        'p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'a', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'span',
+    ];
+
+    /**
+     * Block-level elements that are unwrapped; whitespace is kept around their contents so words do not merge.
+     *
+     * @var list<string>
+     */
+    private const array BLOCK_TAGS = [
+        'div', 'section', 'article', 'header', 'footer', 'aside', 'main', 'nav', 'figure', 'figcaption', 'h1',
+        'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'dl', 'dt', 'dd', 'pre', 'address', 'hr',
     ];
 
     /**
@@ -81,7 +91,7 @@ class HtmlSanitizer
             $this->cleanChildren($child);
 
             if (! in_array($tagName, self::ALLOWED_TAGS, true)) {
-                $this->unwrap($child);
+                $this->unwrap($child, in_array($tagName, self::BLOCK_TAGS, true));
 
                 continue;
             }
@@ -114,12 +124,18 @@ class HtmlSanitizer
         return preg_match('/^(https?:|mailto:|tel:|\/|#)/i', $url) === 1;
     }
 
-    private function unwrap(DOMElement $element): void
+    private function unwrap(DOMElement $element, bool $isBlock): void
     {
         $parent = $element->parentNode;
+        $document = $element->ownerDocument;
 
-        if ($parent === null) {
+        if ($parent === null || $document === null) {
             return;
+        }
+
+        if ($isBlock) {
+            $parent->insertBefore($document->createTextNode(' '), $element);
+            $parent->insertBefore($document->createTextNode(' '), $element->nextSibling);
         }
 
         while ($element->firstChild !== null) {

@@ -13,7 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <!-- The description is sanitized server-side by App\Support\HtmlSanitizer. -->
+    <!-- The description is sanitized server-side by App\Services\HtmlSanitizer. -->
     <!-- eslint-disable vue/no-v-html -->
     <PublicLayout :title="service.title">
         <section class="bg-sand px-6 py-20 text-center">

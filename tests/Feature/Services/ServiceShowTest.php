@@ -80,3 +80,17 @@ test('other services show up to three services of the same audience ordered by s
 test('an unknown service returns a 404', function () {
     $this->get('/dienst/bestaat-niet')->assertNotFound();
 });
+
+test('non-string items in expectations and features are ignored', function () {
+    $service = Service::factory()->create([
+        'expectations' => ['Moodboard', null, 3],
+        'features' => [null],
+    ]);
+
+    $this->get(route('services.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('service.expectations', ['Moodboard'])
+            ->where('service.features', [])
+        );
+});

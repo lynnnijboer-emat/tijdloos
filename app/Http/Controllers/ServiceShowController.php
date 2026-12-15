@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
-use App\Support\HtmlSanitizer;
+use App\Services\HtmlSanitizer;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,11 +35,25 @@ class ServiceShowController extends Controller
                     'label' => $service->audience->label(),
                 ],
                 'description' => $sanitizer->sanitize($service->description),
-                'expectations' => array_values(array_filter($service->expectations ?? [], fn (string $item): bool => trim($item) !== '')),
-                'features' => array_values(array_filter($service->features ?? [], fn (string $item): bool => trim($item) !== '')),
+                'expectations' => $this->filledItems($service->expectations),
+                'features' => $this->filledItems($service->features),
                 'image_url' => $service->imageUrl(),
             ],
             'otherServices' => $otherServices,
         ]);
+    }
+
+    /**
+     * Keep only non-empty string items of a stored JSON list.
+     *
+     * @param  array<array-key, mixed>|null  $items
+     * @return list<string>
+     */
+    private function filledItems(?array $items): array
+    {
+        return array_values(array_filter(
+            $items ?? [],
+            fn (mixed $item): bool => is_string($item) && trim($item) !== '',
+        ));
     }
 }
