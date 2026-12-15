@@ -21,7 +21,7 @@ test('the headings, steps and card grids of the live site fade in', function (st
         ->and(substr_count($source, 'v-reveal="{ delay: revealStagger(index), fade: true }"'))
         ->toBe($staggeredReveals);
 })->with([
-    'home headings, services, projects and reviews' => ['pages/Home.vue', 8, 3],
+    'home headings, services, projects and reviews' => ['pages/Home.vue', 8, 2],
     'page hero heading' => ['components/pages/PageHero.vue', 1, 0],
     'image and text heading' => ['components/pages/ImageTextSection.vue', 2, 0],
     'process steps' => ['components/pages/ProcessSteps.vue', 0, 1],

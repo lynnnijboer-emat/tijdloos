@@ -5,7 +5,6 @@
  * style per element type and the motion tokens they use.
  */
 $photoZoom = 'transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105';
-$arrowNudge = 'inline-block transition-transform duration-(--duration-hover) ease-soft motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1';
 $colorFade = 'transition-colors duration-(--duration-hover) ease-soft';
 
 test('the theme defines the hover and zoom durations next to the soft easing', function () {
@@ -40,12 +39,20 @@ test('every photo card zooms with the shared duration on hover and keyboard focu
     'home projects' => 'pages/Home.vue',
 ]);
 
-test('text cards and more-info links nudge their arrow', function (string $path) use ($arrowNudge) {
-    expect(file_get_contents(resource_path("js/{$path}")))->toContain($arrowNudge);
-})->with([
-    'home service cards' => 'pages/Home.vue',
-    'service card link' => 'components/services/ServiceCardItem.vue',
-]);
+test('service photo cards lift their dimming and show an arrow on hover and keyboard focus, like the live site', function () {
+    $card = file_get_contents(resource_path('js/components/services/ServiceCardItem.vue'));
+
+    expect($card)
+        ->toContain('h-[250px] overflow-hidden rounded-[20px]')
+        ->toContain('bg-black/37 transition-colors duration-(--duration-zoom) ease-soft group-hover:bg-transparent group-focus-visible:bg-transparent')
+        ->toContain('opacity-0 transition-opacity duration-(--duration-zoom) ease-soft group-hover:opacity-100 group-focus-visible:opacity-100')
+        ->toContain('-rotate-40');
+});
+
+test('the homepage shows its services with the shared photo cards', function () {
+    expect(file_get_contents(resource_path('js/pages/Home.vue')))
+        ->toContain('<ServiceCardGrid v-if="services.length > 0" :services="services"');
+});
 
 test('buttons and footer social icons fade their colour on hover and keyboard focus', function () use ($colorFade) {
     $home = file_get_contents(resource_path('js/pages/Home.vue'));

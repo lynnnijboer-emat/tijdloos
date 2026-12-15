@@ -35,7 +35,7 @@ test('the homepage lists private services ordered by sort order', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Home')
             ->has('services', 3)
-            ->where('services.0', ['title' => 'Plattegrondscan', 'slug' => 'plattegrondscan'])
+            ->where('services.0', ['title' => 'Plattegrondscan', 'slug' => 'plattegrondscan', 'image_url' => null, 'image_srcset' => ''])
             ->where('services.1.slug', 'advies-aan-huis')
             ->where('services.2.slug', 'afstylen')
         );
@@ -164,4 +164,14 @@ test('the homepage passes the maximum review rating', function () {
 test('the google review url defaults to the existing review page', function () {
     expect(config('services.google_reviews.write_review_url'))
         ->toBe('https://g.page/r/Camgmzkh_NnAEAE/review');
+});
+
+test('the homepage hero plays the Vimeo video in the background, muted and without tracking', function () {
+    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+
+    expect($home)
+        ->toContain('https://player.vimeo.com/video/1069875240?h=7136761ce3&background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1')
+        ->toContain('<iframe :src="heroVideoUrl"')
+        ->toContain('motion-reduce:hidden')
+        ->toContain('src="/images/home/hero.jpg"');
 });

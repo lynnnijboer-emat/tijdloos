@@ -37,7 +37,7 @@ class HomeController extends Controller
     }
 
     /**
-     * @return list<array{title: string, slug: string}>
+     * @return list<array{title: string, slug: string, image_url: string|null, image_srcset: string}>
      */
     private function services(): array
     {
@@ -45,11 +45,8 @@ class HomeController extends Controller
             ->where('audience', ServiceAudience::Private)
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get(['id', 'title', 'slug'])
-            ->map(fn (Service $service): array => [
-                'title' => $service->title,
-                'slug' => $service->slug,
-            ]);
+            ->get(Service::CARD_COLUMNS)
+            ->map(fn (Service $service): array => $service->toCard());
 
         return array_values($services->all());
     }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { ArrowRight } from 'lucide-vue-next';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import { show as serviceShow } from '@/routes/services';
 import type { ServiceCard } from '@/types/services';
@@ -10,20 +11,13 @@ defineProps<{
 </script>
 
 <template>
-    <Link :href="serviceShow.url(service.slug)" class="group bg-sand flex flex-col overflow-hidden transition-shadow duration-(--duration-hover) ease-soft hover:shadow-lg focus-visible:shadow-lg">
-        <div class="bg-stone aspect-[4/3] overflow-hidden">
-            <ResponsiveImage
-                v-if="service.image_url"
-                :src="service.image_url"
-                :srcset="service.image_srcset"
-                sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw"
-                :alt="service.title"
-                class="size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
-            />
-        </div>
-        <div class="flex flex-1 items-center justify-between gap-4 px-6 py-5">
-            <h3 class="font-display text-ink text-xl">{{ service.title }}</h3>
-            <span class="text-brand group-hover:text-brand-dark group-focus-visible:text-brand-dark text-sm font-medium transition-colors duration-(--duration-hover) ease-soft">Meer info <span aria-hidden="true" class="inline-block transition-transform duration-(--duration-hover) ease-soft motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1">&rarr;</span></span>
-        </div>
+    <!-- Photo card like the live site: dimmed photo with the title bottom left; on hover the photo zooms, the dimming lifts and an arrow appears. -->
+    <Link :href="serviceShow.url(service.slug)" class="group relative isolate block h-[250px] overflow-hidden rounded-[20px] bg-stone">
+        <ResponsiveImage v-if="service.image_url" :src="service.image_url" :srcset="service.image_srcset" sizes="(min-width: 1280px) 36rem, (min-width: 640px) 50vw, 100vw" alt="" class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105" />
+        <span aria-hidden="true" class="absolute inset-0 -z-10 bg-black/37 transition-colors duration-(--duration-zoom) ease-soft group-hover:bg-transparent group-focus-visible:bg-transparent" />
+        <span aria-hidden="true" class="absolute top-8 right-8 flex size-10 items-center justify-center rounded-full bg-white text-[#252525] opacity-0 transition-opacity duration-(--duration-zoom) ease-soft group-hover:opacity-100 group-focus-visible:opacity-100">
+            <ArrowRight class="size-5 -rotate-40" />
+        </span>
+        <h3 class="absolute inset-x-0 bottom-0 p-4 font-display text-[28px] leading-tight text-white sm:text-[32px]">{{ service.title }}</h3>
     </Link>
 </template>

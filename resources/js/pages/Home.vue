@@ -2,17 +2,14 @@
 import { Link } from '@inertiajs/vue3';
 import ContactForm from '@/components/ContactForm.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
+import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { revealStagger } from '@/lib/reveal';
 import { contact } from '@/routes';
 import { about as aboutPage } from '@/routes/pages';
 import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
-import { index as servicesIndex, show as servicesShow } from '@/routes/services';
-
-type ServiceCard = {
-    title: string;
-    slug: string;
-};
+import { index as servicesIndex } from '@/routes/services';
+import type { ServiceCard } from '@/types/services';
 
 type ProjectCategory = {
     name: string;
@@ -42,6 +39,9 @@ defineProps<{
     writeReviewUrl: string | null;
 }>();
 
+/** Vimeo in background mode: autoplays muted and looped without controls; `dnt` turns off Vimeo's tracking cookies. */
+const heroVideoUrl = 'https://player.vimeo.com/video/1069875240?h=7136761ce3&background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1';
+
 const reviewDateFormatter = new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 function formatReviewDate(date: string): string {
@@ -54,6 +54,10 @@ function formatReviewDate(date: string): string {
         <!-- Hero -->
         <section class="relative isolate flex min-h-[80vh] items-end overflow-hidden bg-ink" data-header-overlay>
             <img src="/images/home/hero.jpg" alt="" fetchpriority="high" class="absolute inset-0 -z-10 size-full object-cover" />
+            <!-- Background video like the live site; the photo shows while it loads and for visitors who prefer reduced motion. -->
+            <div class="[container-type:size] pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden" aria-hidden="true">
+                <iframe :src="heroVideoUrl" title="Sfeervideo Tijdloos Thuis" tabindex="-1" allow="autoplay; fullscreen; picture-in-picture" class="absolute top-1/2 left-1/2 h-[max(100cqh,56.25cqw)] w-[max(100cqw,177.78cqh)] -translate-x-1/2 -translate-y-1/2 border-0" />
+            </div>
             <div class="absolute inset-0 -z-10 bg-black/55" />
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 pt-40 pb-20 md:flex-row md:items-end md:justify-between lg:px-8">
                 <h1 v-reveal="500" class="max-w-3xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Creatieve interieurs met een praktische twist</h1>
@@ -85,14 +89,7 @@ function formatReviewDate(date: string): string {
                 <p v-reveal="{ fade: true }" class="font-script text-3xl text-brand">diensten</p>
                 <h2 v-reveal="{ delay: 120, fade: true }" class="mt-2 font-display text-3xl text-ink sm:text-4xl">Mijn diensten</h2>
 
-                <ul v-if="services.length > 0" class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <li v-for="(service, index) in services" :key="service.slug" v-reveal="{ delay: revealStagger(index), fade: true }">
-                        <Link :href="servicesShow.url(service.slug)" class="group flex h-full items-center justify-between gap-4 border border-stone px-6 py-5 text-lg text-ink transition-colors duration-(--duration-hover) ease-soft hover:border-brand hover:text-brand focus-visible:border-brand focus-visible:text-brand">
-                            <span>{{ service.title }}</span>
-                            <span aria-hidden="true" class="inline-block transition-transform duration-(--duration-hover) ease-soft motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1"> &rarr; </span>
-                        </Link>
-                    </li>
-                </ul>
+                <ServiceCardGrid v-if="services.length > 0" :services="services" class="mt-10" />
 
                 <Link :href="servicesIndex.url()" class="mt-10 inline-flex items-center rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition-colors duration-(--duration-hover) ease-soft hover:bg-brand-dark focus-visible:bg-brand-dark"> Bekijk alle diensten </Link>
             </div>
