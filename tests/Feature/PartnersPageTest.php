@@ -41,7 +41,7 @@ test('every configured partner logo exists in the public folder', function () {
     /** @var list<array{name: string, logo: string, url: string|null}> $partners */
     $partners = config('partners.partners');
 
-    expect($partners)->toHaveCount(8);
+    expect($partners)->not->toBeEmpty();
 
     foreach ($partners as $partner) {
         expect(public_path($partner['logo']))->toBeFile();

@@ -22,7 +22,7 @@ defineProps<{
 
         <section class="mx-auto max-w-6xl px-6 py-16">
             <ul v-if="partners.length" class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-                <li v-for="partner in partners" :key="partner.name">
+                <li v-for="partner in partners" :key="partner.logo_url">
                     <component
                         :is="partner.url ? 'a' : 'div'"
                         :href="partner.url ?? undefined"
