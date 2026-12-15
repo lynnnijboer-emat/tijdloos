@@ -10,7 +10,7 @@ defineProps<{
     <ol class="relative mx-auto max-w-3xl space-y-12 before:absolute before:top-6 before:bottom-6 before:left-6 before:w-px before:bg-stone">
         <li
             v-for="(step, index) in steps"
-            :key="step.title"
+            :key="index"
             class="relative flex gap-6"
         >
             <span aria-hidden="true" class="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-brand font-display text-lg text-white">

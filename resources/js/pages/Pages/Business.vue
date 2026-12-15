@@ -11,15 +11,15 @@ import type { PageImage } from '@/types/pages';
 const office: PageImage = {
     src: '/images/pages/zakelijk-kantoor.jpg',
     alt: 'Kantoorontwerp schildersbedrijf Nijhuis & Appels schilderwerken',
-    width: 1200,
-    height: 1600,
+    width: 900,
+    height: 1200,
 };
 
 const officeDetail: PageImage = {
     src: '/images/pages/zakelijk-kantoor-detail.jpg',
     alt: 'Kantoorontwerp schildersbedrijf Nijhuis & Appels schilderwerken',
-    width: 1158,
-    height: 1600,
+    width: 868,
+    height: 1200,
 };
 </script>
 

@@ -11,15 +11,15 @@ import type { PageImage } from '@/types/pages';
 const styling: PageImage = {
     src: '/images/pages/afstyling.jpg',
     alt: 'Tijdloos thuis - afstyling',
-    width: 1066,
-    height: 1600,
+    width: 799,
+    height: 1200,
 };
 
 const kitchen: PageImage = {
     src: '/images/pages/particulier-keuken.jpg',
     alt: 'Maatwerk keuken met hoge kastenwand in nieuwbouwwoning in Ootmarsum',
-    width: 1204,
-    height: 1600,
+    width: 903,
+    height: 1200,
 };
 </script>
 

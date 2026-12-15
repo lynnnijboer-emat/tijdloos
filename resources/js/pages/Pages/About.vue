@@ -7,15 +7,15 @@ import type { PageImage } from '@/types/pages';
 const portrait: PageImage = {
     src: '/images/pages/over-mij-portret.jpg',
     alt: 'Portret van Mirel Teikotte-Lansink',
-    width: 1066,
-    height: 1600,
+    width: 799,
+    height: 1200,
 };
 
 const styling: PageImage = {
     src: '/images/pages/afstyling.jpg',
     alt: 'Tijdloos thuis - afstyling',
-    width: 1066,
-    height: 1600,
+    width: 799,
+    height: 1200,
 };
 </script>
 
