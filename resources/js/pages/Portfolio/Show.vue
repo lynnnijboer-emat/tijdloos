@@ -49,7 +49,7 @@ const activeImageIndex = ref<number | null>(null);
             </header>
 
             <div class="mx-auto max-w-6xl px-6 py-12">
-                <Link :href="portfolioIndex()" class="text-ink-soft hover:text-brand inline-flex items-center gap-2 text-sm transition">
+                <Link :href="portfolioIndex()" class="text-ink-soft hover:text-brand focus-visible:text-brand inline-flex items-center gap-2 text-sm transition-colors duration-(--duration-hover) ease-soft">
                     <ArrowLeft class="size-4" aria-hidden="true" />
                     Terug naar portfolio
                 </Link>
@@ -62,7 +62,7 @@ const activeImageIndex = ref<number | null>(null);
                         <div class="bg-sand p-8">
                             <p class="font-display text-ink text-2xl">Ook zo'n mooi resultaat?</p>
                             <p class="text-ink-soft mt-2">Vertel ons over jouw plannen.</p>
-                            <Link :href="contact()" class="bg-brand hover:bg-brand-dark focus-visible:ring-brand mt-6 inline-block px-6 py-3 font-medium text-white transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"> Plan een kennismaking </Link>
+                            <Link :href="contact()" class="bg-brand hover:bg-brand-dark focus-visible:bg-brand-dark focus-visible:ring-brand mt-6 inline-block px-6 py-3 font-medium text-white transition-colors duration-(--duration-hover) ease-soft focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"> Plan een kennismaking </Link>
                         </div>
                     </aside>
                 </div>
@@ -86,7 +86,7 @@ const activeImageIndex = ref<number | null>(null);
                                     :srcset="image.srcset"
                                     sizes="(min-width: 1024px) 18rem, (min-width: 640px) 33vw, 50vw"
                                     :alt="image.alt"
-                                    class="size-full object-cover transition duration-300 group-hover:scale-105"
+                                    class="size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105"
                                 />
                             </button>
                         </li>

@@ -56,7 +56,7 @@ function formatReviewDate(date: string): string {
             <div class="absolute inset-0 -z-10 bg-black/55" />
             <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-6 pt-40 pb-20 md:flex-row md:items-end md:justify-between lg:px-8">
                 <h1 v-reveal="500" class="max-w-3xl font-display text-4xl leading-tight text-white sm:text-5xl lg:text-6xl">Creatieve interieurs met een praktische twist</h1>
-                <Link v-reveal="{ delay: 1000, fade: true }" :href="contact.url()" class="inline-flex shrink-0 items-center self-start rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-brand-dark md:self-auto"> Plan een kennismaking </Link>
+                <Link v-reveal="{ delay: 1000, fade: true }" :href="contact.url()" class="inline-flex shrink-0 items-center self-start rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition-colors duration-(--duration-hover) ease-soft hover:bg-brand-dark focus-visible:bg-brand-dark md:self-auto"> Plan een kennismaking </Link>
             </div>
         </section>
 
@@ -73,7 +73,7 @@ function formatReviewDate(date: string): string {
                         <p>Met een combinatie van creativiteit en functionaliteit zorg ik voor een interieur dat niet alleen mooi is, maar ook praktisch en passend bij jouw wensen. Van kleuradvies tot maatwerkoplossingen, altijd met oog voor detail en een nuchtere blik.</p>
                         <p>Ben je benieuwd wat ik voor je kan betekenen? Neem gerust contact op!</p>
                     </div>
-                    <Link :href="aboutPage.url()" class="mt-8 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Meer over mij </Link>
+                    <Link :href="aboutPage.url()" class="mt-8 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition-colors duration-(--duration-hover) ease-soft hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white"> Meer over mij </Link>
                 </div>
             </div>
         </section>
@@ -86,14 +86,14 @@ function formatReviewDate(date: string): string {
 
                 <ul v-if="services.length > 0" class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <li v-for="service in services" :key="service.slug">
-                        <Link :href="servicesShow.url(service.slug)" class="group flex h-full items-center justify-between gap-4 border border-stone px-6 py-5 text-lg text-ink transition hover:border-brand hover:text-brand">
+                        <Link :href="servicesShow.url(service.slug)" class="group flex h-full items-center justify-between gap-4 border border-stone px-6 py-5 text-lg text-ink transition-colors duration-(--duration-hover) ease-soft hover:border-brand hover:text-brand focus-visible:border-brand focus-visible:text-brand">
                             <span>{{ service.title }}</span>
-                            <span aria-hidden="true" class="transition group-hover:translate-x-1"> &rarr; </span>
+                            <span aria-hidden="true" class="inline-block transition-transform duration-(--duration-hover) ease-soft motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1"> &rarr; </span>
                         </Link>
                     </li>
                 </ul>
 
-                <Link :href="servicesIndex.url()" class="mt-10 inline-flex items-center rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-brand-dark"> Bekijk alle diensten </Link>
+                <Link :href="servicesIndex.url()" class="mt-10 inline-flex items-center rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition-colors duration-(--duration-hover) ease-soft hover:bg-brand-dark focus-visible:bg-brand-dark"> Bekijk alle diensten </Link>
             </div>
         </section>
 
@@ -106,9 +106,9 @@ function formatReviewDate(date: string): string {
                     <li v-for="project in projects" :key="project.slug">
                         <Link :href="portfolioShow.url(project.slug)" class="group block">
                             <div class="aspect-[4/3] overflow-hidden bg-stone">
-                                <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="size-full object-cover transition duration-500 group-hover:scale-105" />
+                                <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105" />
                             </div>
-                            <h3 class="mt-4 text-lg font-semibold text-ink group-hover:text-brand">
+                            <h3 class="mt-4 text-lg font-semibold text-ink transition-colors duration-(--duration-hover) ease-soft group-hover:text-brand group-focus-visible:text-brand">
                                 {{ project.title }}
                             </h3>
                             <ul v-if="project.categories.length > 0" class="mt-2 flex flex-wrap gap-2">
@@ -120,7 +120,7 @@ function formatReviewDate(date: string): string {
                     </li>
                 </ul>
 
-                <Link :href="portfolioIndex.url()" class="mt-10 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Bekijk het portfolio </Link>
+                <Link :href="portfolioIndex.url()" class="mt-10 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition-colors duration-(--duration-hover) ease-soft hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white"> Bekijk het portfolio </Link>
             </div>
         </section>
 
@@ -143,7 +143,7 @@ function formatReviewDate(date: string): string {
                     </li>
                 </ul>
 
-                <a v-if="writeReviewUrl" :href="writeReviewUrl" target="_blank" rel="noopener noreferrer" class="mt-10 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition hover:bg-brand hover:text-white"> Laat een review achter </a>
+                <a v-if="writeReviewUrl" :href="writeReviewUrl" target="_blank" rel="noopener noreferrer" class="mt-10 inline-flex items-center rounded-full border border-brand px-8 py-3 text-sm font-semibold tracking-wide text-brand transition-colors duration-(--duration-hover) ease-soft hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white"> Laat een review achter </a>
             </div>
         </section>
 

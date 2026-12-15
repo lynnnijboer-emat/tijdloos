@@ -275,7 +275,7 @@ function toggleMobileSubmenu(title: string): void {
                     <h2 class="font-display text-lg font-semibold">Socials</h2>
                     <ul class="mt-4 flex gap-3">
                         <li v-for="social in socials" :key="social.title">
-                            <a :href="social.href" target="_blank" rel="noopener noreferrer" :aria-label="social.title" class="flex size-10 items-center justify-center rounded-full bg-white/10 transition hover:bg-brand">
+                            <a :href="social.href" target="_blank" rel="noopener noreferrer" :aria-label="social.title" class="flex size-10 items-center justify-center rounded-full bg-white/10 transition-colors duration-(--duration-hover) ease-soft hover:bg-brand focus-visible:bg-brand">
                                 <component :is="social.icon" class="size-5" />
                             </a>
                         </li>

@@ -13,7 +13,7 @@ const whatsappUrl = computed(() => page.props.whatsappUrl);
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Stuur een bericht via WhatsApp (opent in een nieuw venster)"
-        class="fixed right-4 bottom-4 z-40 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition hover:scale-105 focus-visible:ring-4 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none sm:right-6 sm:bottom-6 print:hidden"
+        class="fixed right-4 bottom-4 z-40 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform duration-(--duration-hover) ease-soft motion-safe:hover:scale-103 motion-safe:focus-visible:scale-103 focus-visible:ring-4 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:outline-none sm:right-6 sm:bottom-6 print:hidden"
     >
         <svg
             viewBox="0 0 24 24"
