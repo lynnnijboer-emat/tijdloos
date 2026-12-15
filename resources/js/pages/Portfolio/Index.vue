@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
@@ -63,6 +63,12 @@ function startLoadingProjects(): void {
 function stopLoadingProjects(): void {
     isLoadingProjects.value = false;
 }
+
+/**
+ * Inertia swaps in the new page before it fires `finish`; undim before that render so the
+ * new grid fades in straight to full opacity. `onFinish` still covers failed visits.
+ */
+watch(() => page.url, stopLoadingProjects);
 
 const filterVisitOptions = {
     preserveScroll: true,
