@@ -1,0 +1,50 @@
+name: ci
+
+# Runs lint and tests on every push and PR to main/staging.
+# Deploys only on push (not PR) to main or staging, gated by lint and tests passing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        type: environment
+  push:
+    branches:
+      - main
+      - staging
+  pull_request:
+    branches:
+      - main
+      - staging
+
+jobs:
+  lint:
+    uses: Elektramat/project-standards/.github/workflows/laravel-lint.yml@main
+    secrets: inherit
+
+  tests:
+    uses: Elektramat/project-standards/.github/workflows/laravel-tests.yml@main
+    with:
+      database: mariadb
+      database-version: '11.4'
+    secrets: inherit
+
+  deploy:
+    # Deploy on a manual dispatch (provisioning) or a real push to main/staging —
+    # but NOT on the branch-creating "Initial commit" of a repo just generated
+    # from this template (github.event.created), which has no provisioned
+    # environment yet and would deploy prematurely.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.created == false) }}
+    needs: [lint, tests]
+    uses: Elektramat/project-standards/.github/workflows/laravel-deploy.yml@main
+    with:
+      environment: ${{ github.event.inputs.environment || (github.ref == 'refs/heads/staging' && 'Staging') || 'Production' }}
+      # Defaults to the repository name so a generated app uses its own slug
+      # without editing this workflow (1P path + concurrency group + Sentry fallback).
+      project-slug: ${{ github.event.repository.name }}
+      frontend-build: vite
+      create-sentry-release: false
+      create-linear-release: true
+    secrets: inherit

@@ -1,0 +1,8 @@
+{
+    "http-basic": {
+        "packages.elektramat.tech": {
+            "username": "op://Tech - Pandora/Packeton credentials/username",
+            "password": "op://Tech - Pandora/Packeton credentials/password"
+        }
+    }
+}

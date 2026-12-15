@@ -1,0 +1,8 @@
+{
+    "http-basic": {
+        "packages.elektramat.tech": {
+            "username": "your-packeton-username",
+            "password": "your-packeton-token-or-password"
+        }
+    }
+}
