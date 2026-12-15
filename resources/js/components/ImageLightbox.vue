@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+
+export type LightboxImage = {
+    id: number;
+    url: string;
+    alt: string;
+};
+
+const props = defineProps<{
+    images: LightboxImage[];
+    label: string;
+}>();
+
+const activeIndex = defineModel<number | null>('index', { required: true });
+
+const dialog = ref<HTMLElement | null>(null);
+const closeButton = ref<HTMLButtonElement | null>(null);
+let previouslyFocused: HTMLElement | null = null;
+
+const activeImage = computed<LightboxImage | null>(() => (activeIndex.value === null ? null : (props.images[activeIndex.value] ?? null)));
+const hasMultiple = computed(() => props.images.length > 1);
+
+function close(): void {
+    activeIndex.value = null;
+}
+
+function show(offset: number): void {
+    if (activeIndex.value === null || props.images.length === 0) {
+        return;
+    }
+
+    const count = props.images.length;
+    activeIndex.value = (activeIndex.value + offset + count) % count;
+}
+
+function focusableElements(): HTMLElement[] {
+    return Array.from(dialog.value?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+    switch (event.key) {
+        case 'Escape':
+            event.preventDefault();
+            close();
+            break;
+        case 'ArrowLeft':
+            event.preventDefault();
+            show(-1);
+            break;
+        case 'ArrowRight':
+            event.preventDefault();
+            show(1);
+            break;
+        case 'Tab': {
+            const focusable = focusableElements();
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (!first || !last) {
+                event.preventDefault();
+
+                return;
+            }
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+
+            break;
+        }
+    }
+}
+
+watch(
+    () => activeIndex.value !== null,
+    async (isOpen) => {
+        if (isOpen) {
+            previouslyFocused = document.activeElement as HTMLElement | null;
+            document.body.style.overflow = 'hidden';
+            await nextTick();
+            closeButton.value?.focus();
+
+            return;
+        }
+
+        document.body.style.overflow = '';
+        previouslyFocused?.focus();
+        previouslyFocused = null;
+    },
+);
+
+onBeforeUnmount(() => {
+    document.body.style.overflow = '';
+});
+</script>
+
+<template>
+    <Teleport to="body">
+        <div
+            v-if="activeImage"
+            ref="dialog"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="label"
+            class="bg-ink/95 fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-10"
+            @keydown="onKeydown"
+            @click.self="close"
+        >
+            <button
+                ref="closeButton"
+                type="button"
+                class="absolute top-4 right-4 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                aria-label="Sluiten"
+                @click="close"
+            >
+                <X class="size-7" aria-hidden="true" />
+            </button>
+
+            <button
+                v-if="hasMultiple"
+                type="button"
+                class="absolute left-2 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:left-4"
+                aria-label="Vorige foto"
+                @click="show(-1)"
+            >
+                <ChevronLeft class="size-8" aria-hidden="true" />
+            </button>
+
+            <figure class="flex max-h-full max-w-6xl flex-col items-center">
+                <img
+                    :key="activeImage.id"
+                    :src="activeImage.url"
+                    :alt="activeImage.alt"
+                    class="max-h-[80vh] w-auto object-contain"
+                />
+                <figcaption class="mt-3 text-center text-sm text-white/80" aria-live="polite">
+                    <span v-if="activeImage.alt">{{ activeImage.alt }} · </span>
+                    {{ (activeIndex ?? 0) + 1 }} / {{ images.length }}
+                </figcaption>
+            </figure>
+
+            <button
+                v-if="hasMultiple"
+                type="button"
+                class="absolute right-2 rounded-full p-2 text-white transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none sm:right-4"
+                aria-label="Volgende foto"
+                @click="show(1)"
+            >
+                <ChevronRight class="size-8" aria-hidden="true" />
+            </button>
+        </div>
+    </Teleport>
+</template>
