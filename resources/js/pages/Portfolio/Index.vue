@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { revealStagger } from '@/lib/reveal';
@@ -40,10 +40,49 @@ const props = defineProps<{
     activeCategory: string | null;
 }>();
 
+const page = usePage();
+
+/**
+ * True while a filter or pagination request runs; the grid dims until the new projects
+ * arrive. Inertia fires `finish` after success, errors, network failures and cancelled
+ * visits alike, so the grid never stays dimmed.
+ */
+const isLoadingProjects = ref(false);
+
+/**
+ * Set by the first filter or pagination visit. From then on the grid (keyed on the URL)
+ * fades in whenever new projects replace it, also after a fast or cached response; the
+ * first page load is left to the regular entrance animations.
+ */
+const hasChangedProjects = ref(false);
+
+function startLoadingProjects(): void {
+    isLoadingProjects.value = true;
+    hasChangedProjects.value = true;
+}
+
+function stopLoadingProjects(): void {
+    isLoadingProjects.value = false;
+}
+
+/**
+ * Inertia swaps in the new page before it fires `finish`; undim before that render so the
+ * new grid fades in straight to full opacity. `onFinish` still covers failed visits.
+ */
+watch(() => page.url, stopLoadingProjects);
+
 const filterVisitOptions = {
     preserveScroll: true,
     preserveState: true,
+    onStart: startLoadingProjects,
+    onFinish: stopLoadingProjects,
 };
+
+const gridLoadingClass = computed(() => [
+    'transition-opacity ease-soft motion-reduce:transition-none',
+    isLoadingProjects.value ? 'opacity-40 duration-200' : 'opacity-100 duration-500',
+    hasChangedProjects.value ? 'animate-in fade-in motion-reduce:animate-none' : '',
+]);
 
 function filterHref(categorySlug: string | null): string {
     return portfolioIndex.url(categorySlug ? { query: { categorie: categorySlug } } : undefined);
@@ -79,9 +118,9 @@ function filterButtonClass(isActive: boolean): string {
                 </Link>
             </nav>
 
-            <p v-if="projects.data.length === 0" class="text-center text-ink-soft">Er zijn nog geen projecten om te tonen.</p>
+            <p v-if="projects.data.length === 0" :key="page.url" class="text-center text-ink-soft" :class="gridLoadingClass" :aria-busy="isLoadingProjects">Er zijn nog geen projecten om te tonen.</p>
 
-            <ul v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul v-else :key="page.url" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="gridLoadingClass" :aria-busy="isLoadingProjects">
                 <li v-for="(project, index) in projects.data" :key="project.id" v-reveal="{ delay: revealStagger(index), fade: true }">
                     <Link :href="projectHref(project.slug)" class="group block overflow-hidden bg-sand">
                         <div class="aspect-[4/3] overflow-hidden bg-stone">
@@ -100,16 +139,16 @@ function filterButtonClass(isActive: boolean): string {
             </ul>
 
             <nav v-if="projects.last_page > 1" aria-label="Paginering" class="mt-12 flex flex-wrap justify-center gap-2">
-                <Link v-if="projects.prev_page_url" :href="projects.prev_page_url" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(false)"> ‹ Vorige </Link>
+                <Link v-if="projects.prev_page_url" :href="projects.prev_page_url" v-bind="filterVisitOptions" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(false)"> ‹ Vorige </Link>
                 <template v-for="(link, linkIndex) in numberedPageLinks" :key="`${linkIndex}-${link.label}`">
-                    <Link v-if="link.url" :href="link.url" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(link.active)">
+                    <Link v-if="link.url" :href="link.url" v-bind="filterVisitOptions" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(link.active)">
                         {{ link.label }}
                     </Link>
                     <span v-else class="min-w-10 rounded border border-stone px-3 py-2 text-center text-sm text-stone">
                         {{ link.label }}
                     </span>
                 </template>
-                <Link v-if="projects.next_page_url" :href="projects.next_page_url" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(false)"> Volgende › </Link>
+                <Link v-if="projects.next_page_url" :href="projects.next_page_url" v-bind="filterVisitOptions" class="min-w-10 rounded border px-3 py-2 text-center text-sm" :class="filterButtonClass(false)"> Volgende › </Link>
             </nav>
         </section>
     </PublicLayout>

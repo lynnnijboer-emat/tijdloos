@@ -136,6 +136,26 @@
     }
 }
 
+/*
+ * Page transition: Inertia navigations cross-fade via the View Transitions API (see
+ * pageTransitionOptions() in resources/js/app.ts, which skips it for reduced motion).
+ */
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 180ms;
+        animation-timing-function: var(--ease-soft);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
 @theme inline {
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);

@@ -1,3 +1,4 @@
+import type { VisitOptions } from '@inertiajs/core';
 import { createInertiaApp } from '@inertiajs/vue3';
 import * as Sentry from '@sentry/vue';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
@@ -31,7 +32,33 @@ function initializeSentry(app: App): void {
     });
 }
 
+/**
+ * Cross-fades between pages with the View Transitions API (Inertia skips it in browsers
+ * without `document.startViewTransition`). Only real page changes fade: visits that keep
+ * state or scroll position, such as the portfolio filter and form submissions, have their
+ * own feedback. A `viewTransition` set on the visit itself always wins. The fade's timing
+ * lives in resources/css/app.css.
+ */
+function pageTransitionOptions(options: VisitOptions): VisitOptions {
+    if (options.viewTransition !== undefined) {
+        return {};
+    }
+
+    const isPageChange =
+        (options.method ?? 'get') === 'get' &&
+        !options.preserveState &&
+        !options.preserveScroll;
+    const prefersReducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    return { viewTransition: isPageChange && !prefersReducedMotion };
+}
+
 createInertiaApp({
+    defaults: {
+        visitOptions: (_href, options) => pageTransitionOptions(options),
+    },
     title: (title, page) => {
         const site = page.props.site as SiteProps | undefined;
         const siteName = site?.name ?? appName;
