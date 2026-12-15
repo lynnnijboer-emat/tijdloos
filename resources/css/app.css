@@ -12,7 +12,7 @@
   Poppins, Playfair Display (het "display"-font van de oude site) en Kristi
   vallen onder de SIL Open Font License 1.1 (licentie staat in de fontbestanden).
   Futura (Bitstream, commercieel) wordt bewust niet meegeleverd en is alleen
-  een fallback als het lokaal op het apparaat geinstalleerd is.
+  een fallback als het lokaal op het apparaat geïnstalleerd is.
 */
 @font-face {
     font-family: 'Poppins';
@@ -87,7 +87,7 @@
     src: url('../fonts/kristi/kristi-latin-400-normal.woff2') format('woff2');
 }
 
-@theme {
+@theme static {
     --color-brand: #6f4d2e;
     --color-brand-dark: #543a23;
     --color-sand: #ebe9e8;
@@ -98,7 +98,7 @@
     --font-sans:
         'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display: 'Playfair Display', Futura, 'Futura BT', serif;
+    --font-display: 'Playfair Display', Futura, 'Futura Md BT', serif;
     --font-script: 'Kristi', cursive;
 }
 
