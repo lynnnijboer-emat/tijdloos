@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Project;
+use App\Services\SeoMeta;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,6 +78,13 @@ class ProjectIndexController extends Controller
                 ->values()
                 ->all(),
             'activeCategory' => $activeCategory?->slug,
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: 'Portfolio',
+            description: 'Bekijk het portfolio van Tijdloos Thuis: interieurontwerp en styling voor woningen en bedrijven, van advies tot complete metamorfose.',
+            canonical: route('portfolio.index', array_filter([
+                'categorie' => $activeCategory?->slug,
+                'page' => $projects->currentPage() > 1 ? $projects->currentPage() : null,
+            ])),
+        ));
     }
 }

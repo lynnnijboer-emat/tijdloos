@@ -6,9 +6,11 @@ use App\Http\Controllers\MagazineController;
 use App\Http\Controllers\PartnersController;
 use App\Http\Controllers\ProjectIndexController;
 use App\Http\Controllers\ProjectShowController;
+use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\ServiceAudienceController;
 use App\Http\Controllers\ServiceIndexController;
 use App\Http\Controllers\ServiceShowController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +27,9 @@ Route::get('partners', PartnersController::class)->name('partners');
 Route::get('magazine', MagazineController::class)->name('magazine');
 
 Route::inertia('contact', 'Placeholder', ['title' => 'Contact'])->name('contact');
+
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('robots.txt', RobotsTxtController::class)->name('robots');
 
 Route::middleware(['auth'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');

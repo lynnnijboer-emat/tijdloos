@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\SeoMeta;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -32,6 +33,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'site' => [
+                'name' => SeoMeta::siteName(),
+                'tagline' => SeoMeta::tagline(),
+            ],
             'auth' => [
                 'user' => $user === null ? null : [
                     'id' => $user->id,

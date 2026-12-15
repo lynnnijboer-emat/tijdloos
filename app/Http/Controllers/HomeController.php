@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Project;
 use App\Models\Review;
 use App\Models\Service;
+use App\Services\SeoMeta;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,7 +32,7 @@ class HomeController extends Controller
             'reviews' => $this->reviews(),
             'maxReviewRating' => Review::MaxRating,
             'writeReviewUrl' => $this->writeReviewUrl(),
-        ]);
+        ])->withViewData('seo', new SeoMeta(canonical: route('home')));
     }
 
     /**

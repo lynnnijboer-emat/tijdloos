@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\ProjectImage;
 use App\Services\HtmlSanitizer;
+use App\Services\SeoMeta;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,19 +22,27 @@ class ProjectShowController extends Controller
         $project->load('images');
 
         $disk = Storage::disk('public');
+        $content = $sanitizer->sanitize($project->content);
+        $coverImageUrl = $project->cover_image_path !== null ? $disk->url($project->cover_image_path) : null;
 
         return Inertia::render('Portfolio/Show', [
             'project' => [
                 'title' => $project->title,
                 'slug' => $project->slug,
-                'content' => $sanitizer->sanitize($project->content),
-                'coverImageUrl' => $project->cover_image_path !== null ? $disk->url($project->cover_image_path) : null,
+                'content' => $content,
+                'coverImageUrl' => $coverImageUrl,
                 'images' => $project->images->map(fn (ProjectImage $image): array => [
                     'id' => $image->id,
                     'url' => $disk->url($image->path),
                     'alt' => $image->alt ?? '',
                 ])->values()->all(),
             ],
-        ]);
+        ])->withViewData('seo', new SeoMeta(
+            title: $project->title,
+            description: SeoMeta::excerpt($content) ?? "{$project->title}: een interieurproject van Tijdloos Thuis.",
+            image: $coverImageUrl,
+            canonical: route('portfolio.show', $project),
+            type: 'article',
+        ));
     }
 }
