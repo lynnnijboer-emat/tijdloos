@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LegacyRedirectController;
 use App\Http\Controllers\ProjectIndexController;
 use App\Http\Controllers\ProjectShowController;
 use App\Http\Controllers\ServiceAudienceController;
 use App\Http\Controllers\ServiceIndexController;
 use App\Http\Controllers\ServiceShowController;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -24,3 +26,8 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::any('{legacyPath}', LegacyRedirectController::class)
+    ->where('legacyPath', '.*')
+    ->fallback()
+    ->withoutMiddleware(PreventRequestForgery::class);
