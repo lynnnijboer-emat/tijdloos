@@ -28,6 +28,9 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $price
  * @property list<string>|null $price_features
  * @property string|null $image_path
+ * @property string|null $seo_title
+ * @property string|null $seo_description
+ * @property string|null $seo_image
  * @property int $sort_order
  */
 class Service extends Model
@@ -62,6 +65,9 @@ class Service extends Model
         'price',
         'price_features',
         'image_path',
+        'seo_title',
+        'seo_description',
+        'seo_image',
         'sort_order',
     ];
 

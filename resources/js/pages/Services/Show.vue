@@ -28,7 +28,7 @@ const richTextClass = 'space-y-4 leading-relaxed text-ink-soft [&_a]:text-brand 
 <template>
     <!-- The description and details are sanitized server-side by App\Services\HtmlSanitizer. -->
     <!-- eslint-disable vue/no-v-html -->
-    <PublicLayout :title="service.title">
+    <PublicLayout :title="service.seo_title">
         <PageHero :title="service.title">
             <template #label>
                 <Link :href="servicesAudience.url(service.audience.value)" class="hover:text-brand-dark">{{ service.audience.label }}</Link>

@@ -26,11 +26,13 @@ class ProjectShowController extends Controller
         $disk = Storage::disk('public');
         $content = $sanitizer->sanitize($project->content);
         $coverImageUrl = $project->cover_image_path !== null ? $disk->url($project->cover_image_path) : null;
+        $seoTitle = filled($project->seo_title) ? $project->seo_title : $project->title;
 
         return Inertia::render('Portfolio/Show', [
             'project' => [
                 'title' => $project->title,
                 'slug' => $project->slug,
+                'seoTitle' => $seoTitle,
                 'content' => $content,
                 'coverImageUrl' => $coverImageUrl,
                 'coverImageSrcset' => $imageVariants->srcset($project->cover_image_path),
@@ -54,9 +56,11 @@ class ProjectShowController extends Controller
                 ])->values()->all(),
             ],
         ])->withViewData('seo', new SeoMeta(
-            title: $project->title,
-            description: SeoMeta::excerpt($content) ?? "{$project->title}: een interieurproject van Tijdloos Thuis.",
-            image: $coverImageUrl,
+            title: $seoTitle,
+            description: filled($project->seo_description)
+                ? $project->seo_description
+                : SeoMeta::excerpt($content) ?? "{$project->title}: een interieurproject van Tijdloos Thuis.",
+            image: filled($project->seo_image) ? $disk->url($project->seo_image) : $coverImageUrl,
             canonical: route('portfolio.show', $project),
             type: 'article',
         ));

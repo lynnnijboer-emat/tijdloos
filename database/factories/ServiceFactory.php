@@ -36,6 +36,9 @@ class ServiceFactory extends Factory
             'price' => null,
             'price_features' => null,
             'image_path' => null,
+            'seo_title' => null,
+            'seo_description' => null,
+            'seo_image' => null,
             'sort_order' => 0,
         ];
     }

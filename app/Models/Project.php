@@ -20,6 +20,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $location
  * @property string|null $content
  * @property string|null $cover_image_path
+ * @property string|null $seo_title
+ * @property string|null $seo_description
+ * @property string|null $seo_image
  * @property CarbonImmutable|null $published_at
  */
 class Project extends Model
@@ -39,6 +42,9 @@ class Project extends Model
         'location',
         'content',
         'cover_image_path',
+        'seo_title',
+        'seo_description',
+        'seo_image',
         'published_at',
     ];
 

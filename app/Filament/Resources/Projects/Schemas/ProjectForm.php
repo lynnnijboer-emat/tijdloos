@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Projects\Schemas;
 
+use App\Filament\Schemas\SeoSection;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -160,6 +161,7 @@ class ProjectForm
                                     ->columnSpanFull(),
                             ]),
                     ]),
+                SeoSection::make(imageDirectory: 'projects/seo', imageFallbackLabel: 'de omslagfoto'),
             ]);
     }
 }

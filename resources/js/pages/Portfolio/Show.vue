@@ -15,6 +15,8 @@ defineProps<{
     project: {
         title: string;
         slug: string;
+        /** Document title: the SEO title from the admin, or the title. */
+        seoTitle: string;
         content: string;
         coverImageUrl: string | null;
         coverImageSrcset: string;
@@ -27,7 +29,7 @@ const activeImageIndex = ref<number | null>(null);
 </script>
 
 <template>
-    <PublicLayout :title="project.title">
+    <PublicLayout :title="project.seoTitle">
         <article>
             <header class="relative flex min-h-72 items-end bg-sand sm:min-h-96">
                 <ResponsiveImage v-if="project.coverImageUrl" :src="project.coverImageUrl" :srcset="project.coverImageSrcset" sizes="100vw" alt="" eager class="absolute inset-0 size-full object-cover" />

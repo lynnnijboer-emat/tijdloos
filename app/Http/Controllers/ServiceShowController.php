@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Service;
 use App\Services\HtmlSanitizer;
 use App\Services\SeoMeta;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,11 +29,13 @@ class ServiceShowController extends Controller
             ->all();
 
         $description = $sanitizer->sanitize($service->description);
+        $seoTitle = filled($service->seo_title) ? $service->seo_title : $service->title;
 
         return Inertia::render('Services/Show', [
             'service' => [
                 'title' => $service->title,
                 'slug' => $service->slug,
+                'seo_title' => $seoTitle,
                 'audience' => [
                     'value' => $service->audience->value,
                     'label' => $service->audience->label(),
@@ -48,9 +51,11 @@ class ServiceShowController extends Controller
             ],
             'otherServices' => $otherServices,
         ])->withViewData('seo', new SeoMeta(
-            title: $service->title,
-            description: SeoMeta::excerpt($description) ?? "{$service->title}: een dienst van Tijdloos Thuis.",
-            image: $service->imageUrl(),
+            title: $seoTitle,
+            description: filled($service->seo_description)
+                ? $service->seo_description
+                : SeoMeta::excerpt($description) ?? "{$service->title}: een dienst van Tijdloos Thuis.",
+            image: filled($service->seo_image) ? Storage::disk('public')->url($service->seo_image) : $service->imageUrl(),
             canonical: route('services.show', $service),
         ));
     }
