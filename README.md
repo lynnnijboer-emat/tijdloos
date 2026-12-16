@@ -118,7 +118,7 @@ Ask in #dev on Slack, or generate a personal API token in your Packeton profile 
 | Run migrations | `ddev artisan migrate` |
 | Start Vite dev server | `ddev exec npm run dev` (of `make dev`) |
 | Build frontend | `ddev exec npm run build` |
-| Build SSR | `npm run build:ssr` |
+| Build SSR | `ddev exec npm run build:ssr` |
 | Type check | `npm run types:check` |
 | Lint frontend | `npm run lint` |
 | Format frontend | `npm run format` |
@@ -126,3 +126,30 @@ Ask in #dev on Slack, or generate a personal API token in your Packeton profile 
 | Run tests | `ddev artisan test --compact` |
 | Open DB CLI | `ddev mysql` |
 | Create admin user | `ddev artisan make:filament-user` |
+
+## Server-side rendering (SSR)
+
+The public site is rendered on the server by Inertia SSR, so crawlers get the full HTML of every page. The browser then hydrates that HTML. `resources/js/ssr.ts` is the SSR entry; `npm run build:ssr` builds the client bundle (`public/build`) and the SSR bundle (`bootstrap/ssr/ssr.js`). The Filament admin is Livewire, not Inertia, and never goes through SSR.
+
+If the SSR server is down or a render fails, Laravel serves the page client-side as before, so the site stays up.
+
+**Locally** SSR is off (`INERTIA_SSR_ENABLED=false` in `.env`), and `npm run dev` always renders client-side. To try it, set `INERTIA_SSR_ENABLED=true` in `.env` (`inertia:start-ssr` refuses to start while it is off), then:
+
+```bash
+ddev exec npm run build:ssr
+ddev exec php artisan inertia:start-ssr   # keeps running; stop with Ctrl+C or `php artisan inertia:stop-ssr`
+```
+
+Open the site without the Vite dev server running (`public/hot` must not exist). `curl` on a page should show the page text inside `<div data-server-rendered="true" id="app">`. Components must not touch `window`, `document` or `localStorage` during setup: use `onMounted` (or a watcher that only fires on user actions) for browser-only code.
+
+**Production** needs:
+
+1. `INERTIA_SSR_ENABLED=true` in the production `.env` (`INERTIA_SSR_URL` defaults to `http://127.0.0.1:13714`).
+2. `npm run build:ssr` instead of `npm run build` in the build step, so `bootstrap/ssr/` is deployed with the release.
+3. A long-running Node 22+ process: `php artisan inertia:start-ssr`, kept alive by a process manager and restarted after each deploy (`php artisan inertia:stop-ssr`; the process manager starts it again with the new bundle).
+
+How that maps onto the hosting options (#14):
+
+- **Laravel Cloud**: turn on Inertia SSR in the app's compute settings and set the build command to `npm ci && npm run build:ssr`. Cloud runs and restarts the SSR process.
+- **Forge + VPS**: turn on the "Inertia SSR" toggle in the site's application panel. Forge creates the daemon (`php artisan inertia:start-ssr`) and can add the restart to the deploy script. Use `npm run build:ssr` in the deploy script.
+- **Deployer (`deploy.php`)**: build with `npm run build:ssr` on the runner (`bootstrap/ssr/` is rsynced with the release) and run `php artisan inertia:stop-ssr` after `deploy:symlink`. A supervisor or systemd service on the server runs `php artisan inertia:start-ssr` from `current/`. A host without Node or long-running processes (such as Strato shared hosting) cannot run SSR; there, leave `INERTIA_SSR_ENABLED=false`, and the site works client-side as it does now.

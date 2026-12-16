@@ -3,17 +3,13 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import * as Sentry from '@sentry/vue';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { App, DefineComponent } from 'vue';
-import { createApp, h } from 'vue';
+import { createApp, createSSRApp, h } from 'vue';
 import '../css/app.css';
 import { initializeTheme } from '@/composables/useAppearance';
+import { pageTitle } from '@/lib/pageTitle';
 import { markRevealReady, vReveal } from '@/lib/reveal';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
-/**
- * Site name and tagline shared by HandleInertiaRequests.
- */
-type SiteProps = { name: string; tagline: string };
 
 function initializeSentry(app: App): void {
     const dsn = import.meta.env.VITE_SENTRY_DSN;
@@ -59,24 +55,18 @@ createInertiaApp({
     defaults: {
         visitOptions: (_href, options) => pageTransitionOptions(options),
     },
-    title: (title, page) => {
-        const site = page.props.site as SiteProps | undefined;
-        const siteName = site?.name ?? appName;
-
-        // Keep in sync with App\Services\SeoMeta::resolve(), which renders the same title server-side.
-        if (title) {
-            return `${title} - ${siteName}`;
-        }
-
-        return site?.tagline ? `${siteName} - ${site.tagline}` : siteName;
-    },
+    title: (title, page) => pageTitle(title, page, appName),
     resolve: (name) =>
         resolvePageComponent(
             `./pages/${name}.vue`,
             import.meta.glob<DefineComponent>('./pages/**/*.vue'),
         ),
     setup({ el, App: InertiaApp, props, plugin }) {
-        const app = createApp({ render: () => h(InertiaApp, props) });
+        // Server-rendered markup (see ssr.ts) is hydrated; without SSR the app mounts as usual.
+        const createVueApp = el?.hasAttribute('data-server-rendered')
+            ? createSSRApp
+            : createApp;
+        const app = createVueApp({ render: () => h(InertiaApp, props) });
 
         initializeSentry(app);
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronLeft, ChevronRight, X } from 'lucide-vue-next';
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import { fade, fadeScale, instantWhen } from '@/lib/transitions';
 
@@ -104,6 +104,16 @@ watch(
     },
 );
 
+/**
+ * The teleport to <body> only renders in the browser: during SSR its content cannot be placed in
+ * <body>, so hydrating it would mismatch with the page markup there. The lightbox starts closed.
+ */
+const isMounted = ref(false);
+
+onMounted(() => {
+    isMounted.value = true;
+});
+
 onBeforeUnmount(() => {
     if (activeIndex.value !== null) {
         document.body.style.overflow = previousBodyOverflow;
@@ -112,7 +122,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Teleport to="body">
+    <Teleport v-if="isMounted" to="body">
         <Transition v-bind="instantWhen(fade, isClosingInstantly)">
             <div
                 v-if="activeImage"
@@ -121,7 +131,7 @@ onBeforeUnmount(() => {
                 aria-modal="true"
                 tabindex="-1"
                 :aria-label="label"
-                class="bg-ink/95 fixed inset-0 outline-none z-50 flex items-center justify-center p-4 sm:p-10"
+                class="fixed inset-0 z-50 flex items-center justify-center bg-ink/95 p-4 outline-none sm:p-10"
                 @keydown="onKeydown"
                 @click.self="close"
             >
