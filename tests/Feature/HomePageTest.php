@@ -173,7 +173,7 @@ test('the homepage hero plays the Vimeo video in the background, muted and witho
 
     expect($home)
         ->toContain('https://player.vimeo.com/video/1069875240?h=7136761ce3&background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1')
-        ->toContain('<iframe v-if="!isHeroVideoPaused" :src="heroVideoUrl"')
+        ->toContain('<iframe v-if="shouldLoadHeroVideo && !isHeroVideoPaused" :src="heroVideoUrl"')
         ->toContain('motion-reduce:hidden')
         ->toContain('src="/images/home/hero.jpg"');
 });
@@ -187,6 +187,48 @@ test('the homepage hero video can be paused and played again with an accessible 
         ->toContain(":aria-label=\"isHeroVideoPaused ? 'Video afspelen' : 'Video pauzeren'\"")
         ->toContain('focus-visible:ring-2 focus-visible:ring-white')
         ->toContain('<button type="button" class="pointer-events-auto');
+});
+
+test('the homepage hero only loads the video on medium screens and up, after the page has loaded', function () {
+    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+    $composable = file_get_contents(resource_path('js/composables/useDeferredBackgroundVideo.ts'));
+
+    expect($home)
+        ->toContain('const shouldLoadHeroVideo = useDeferredBackgroundVideo();')
+        ->toContain('<div v-if="shouldLoadHeroVideo" class="pointer-events-none absolute inset-x-0 bottom-6');
+
+    expect($composable)
+        ->toContain("'(min-width: 48rem) and (prefers-reduced-motion: no-preference)'")
+        ->toContain('connection?.saveData')
+        ->toContain("window.addEventListener('load', loadWhenIdle, { once: true });")
+        ->toContain('window.requestIdleCallback(loadVideo');
+});
+
+test('the deferred background video reads browser APIs only after mounting, so it is safe during SSR', function () {
+    $composable = file_get_contents(resource_path('js/composables/useDeferredBackgroundVideo.ts'));
+
+    $setup = substr($composable, 0, strpos($composable, 'onMounted(() => {'));
+
+    expect($setup)
+        ->not->toContain('window.matchMedia')
+        ->not->toContain('navigator')
+        ->not->toContain('document.readyState')
+        ->toContain('const shouldLoadVideo = ref(false);');
+});
+
+test('the homepage hero photo stays the LCP element with responsive webp variants', function () {
+    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+
+    expect($home)
+        ->toContain('<source type="image/webp" srcset="/images/home/hero-640.webp 640w, /images/home/hero-960.webp 960w, /images/home/hero-1280.webp 1280w, /images/home/hero-1920.webp 1920w" sizes="max(100vw, 142vh)" />')
+        ->toContain('<img src="/images/home/hero.jpg" alt="" width="1920" height="1080" fetchpriority="high"');
+
+    foreach ([640, 960, 1280, 1920] as $width) {
+        $variant = public_path("images/home/hero-{$width}.webp");
+
+        expect($variant)->toBeFile()
+            ->and(getimagesize($variant)[0])->toBe($width);
+    }
 });
 
 test('the homepage contact call-to-action does not repeat the intro text', function () {
