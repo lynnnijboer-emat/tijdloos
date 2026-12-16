@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ContactMessageRequest;
 use App\Mail\ContactMessageMail;
+use App\Models\ContactSubmission;
 use App\Services\SeoMeta;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -27,7 +28,9 @@ class ContactController extends Controller
     public function store(ContactMessageRequest $request): RedirectResponse
     {
         if (! $request->isSpam()) {
-            $this->sendMessage($request);
+            $submission = ContactSubmission::create($request->validated());
+
+            $this->sendMessage($submission);
         }
 
         Inertia::flash('contactSuccess', self::SuccessMessage);
@@ -35,7 +38,7 @@ class ContactController extends Controller
         return back();
     }
 
-    private function sendMessage(ContactMessageRequest $request): void
+    private function sendMessage(ContactSubmission $submission): void
     {
         $recipient = config('mail.contact.to');
 
@@ -46,10 +49,10 @@ class ContactController extends Controller
         }
 
         Mail::to($recipient)->queue(new ContactMessageMail(
-            firstName: $request->string('first_name')->toString(),
-            lastName: $request->string('last_name')->toString(),
-            email: $request->string('email')->toString(),
-            body: $request->string('message')->toString(),
+            firstName: $submission->first_name,
+            lastName: $submission->last_name,
+            email: $submission->email,
+            body: $submission->message,
         ));
     }
 }

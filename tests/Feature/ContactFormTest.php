@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactController;
 use App\Mail\ContactMessageMail;
+use App\Models\ContactSubmission;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -52,6 +53,26 @@ test('a valid submission queues the mail and flashes a confirmation', function (
             && $mail->hasSubject('Nieuw contactbericht van Anna de Vries');
     });
     Mail::assertQueuedCount(1);
+});
+
+test('a valid submission is stored as an unread submission', function () {
+    $this->post(route('contact.store'), validContactMessage())
+        ->assertSessionHasNoErrors();
+
+    $submission = ContactSubmission::query()->sole();
+
+    expect($submission->first_name)->toBe('Anna')
+        ->and($submission->last_name)->toBe('de Vries')
+        ->and($submission->email)->toBe('anna@example.test')
+        ->and($submission->message)->toBe("Ik wil graag een kennismaking plannen.\nGroeten, Anna")
+        ->and($submission->isRead())->toBeFalse();
+});
+
+test('an invalid submission is not stored', function () {
+    $this->post(route('contact.store'), [...validContactMessage(), 'email' => 'geen-adres'])
+        ->assertSessionHasErrors('email');
+
+    expect(ContactSubmission::query()->count())->toBe(0);
 });
 
 test('a submission from the homepage redirects back to the homepage', function () {
@@ -116,6 +137,7 @@ test('a filled honeypot field looks successful but sends no mail', function () {
         ->assertInertiaFlash('contactSuccess', ContactController::SuccessMessage);
 
     Mail::assertNothingQueued();
+    expect(ContactSubmission::query()->count())->toBe(0);
 });
 
 test('submissions are rate limited per IP address', function () {
@@ -167,4 +189,6 @@ test('no mail is sent and a warning is logged when no recipient is configured', 
     Log::shouldHaveReceived('warning')
         ->once()
         ->with('Contact form submission not mailed: CONTACT_MAIL_TO is not configured.');
+
+    expect(ContactSubmission::query()->count())->toBe(1);
 });
