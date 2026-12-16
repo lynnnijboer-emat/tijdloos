@@ -35,6 +35,7 @@ class ServiceFactory extends Factory
             'price_subtitle' => null,
             'price' => null,
             'price_features' => null,
+            'faqs' => null,
             'image_path' => null,
             'sort_order' => 0,
         ];
@@ -61,6 +62,19 @@ class ServiceFactory extends Factory
             'price_subtitle' => 'Eenmalige check, blijvend resultaat',
             'price' => '125.00',
             'price_features' => ['Persoonlijk en eerlijk advies', 'Inzicht in verbeterpunten en kansen'],
+        ]);
+    }
+
+    /**
+     * A service with frequently asked questions.
+     */
+    public function withFaqs(): static
+    {
+        return $this->state(fn (): array => [
+            'faqs' => [
+                ['question' => 'Hoe lang duurt een adviesgesprek?', 'answer' => 'Een gesprek duurt ongeveer twee uur.'],
+                ['question' => 'Kom je ook bij mij thuis?', 'answer' => 'Ja, ik kom bij je langs.'],
+            ],
         ]);
     }
 }

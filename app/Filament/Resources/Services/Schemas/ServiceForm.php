@@ -7,6 +7,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -113,6 +114,29 @@ class ServiceForm
                                     ->required(),
                             )
                             ->addActionLabel('Eigenschap toevoegen')
+                            ->reorderable()
+                            ->defaultItems(0),
+                    ]),
+                Section::make('Veelgestelde vragen')
+                    ->description('Vragen en antwoorden onderaan de dienstpagina. Laat leeg om het blok niet te tonen.')
+                    ->columnSpanFull()
+                    ->schema([
+                        Repeater::make('faqs')
+                            ->hiddenLabel()
+                            ->schema([
+                                TextInput::make('question')
+                                    ->label('Vraag')
+                                    ->required()
+                                    ->maxLength(255),
+                                Textarea::make('answer')
+                                    ->label('Antwoord')
+                                    ->required()
+                                    ->rows(4)
+                                    ->maxLength(2000),
+                            ])
+                            ->itemLabel(fn (array $state): ?string => is_string($state['question'] ?? null) ? $state['question'] : null)
+                            ->collapsible()
+                            ->addActionLabel('Vraag toevoegen')
                             ->reorderable()
                             ->defaultItems(0),
                     ]),

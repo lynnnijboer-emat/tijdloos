@@ -5,6 +5,7 @@ import PageHero from '@/components/pages/PageHero.vue';
 import SectionHeading from '@/components/pages/SectionHeading.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
+import ServiceFaq from '@/components/services/ServiceFaq.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { audience as servicesAudience } from '@/routes/services';
@@ -79,6 +80,8 @@ defineProps<{
                 </aside>
             </div>
         </section>
+
+        <ServiceFaq v-if="service.faqs.length" :faqs="service.faqs" />
 
         <section v-if="otherServices.length" class="bg-sand px-6 py-20 lg:px-8 lg:py-28">
             <div class="mx-auto max-w-7xl">

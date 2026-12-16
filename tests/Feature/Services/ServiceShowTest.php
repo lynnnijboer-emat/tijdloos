@@ -28,6 +28,7 @@ test('the service detail page shows the service', function () {
                 ->where('details_heading', null)
                 ->where('details', '')
                 ->where('price_card', null)
+                ->where('faqs', [])
                 ->where('image_url', fn (string $url): bool => str_ends_with($url, '/storage/wordpress/advies.jpg'))
                 ->where('image_srcset', '')
             )
