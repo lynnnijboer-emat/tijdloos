@@ -9,6 +9,8 @@ use Illuminate\Database\Seeder;
  * Example "Veelgestelde vragen" for one service, so the FAQ block and its structured data can be checked
  * locally. The answers are clearly marked as placeholder text, contain no prices, and are only added
  * outside production, when the service exists and has no stored questions yet.
+ *
+ * Not part of DatabaseSeeder; run it on purpose: `php artisan db:seed --class=ServiceFaqExampleSeeder`.
  */
 class ServiceFaqExampleSeeder extends Seeder
 {

@@ -367,3 +367,15 @@ test('the meta description of a project is at most 160 characters', function () 
         ->assertHasFormErrors(['seo_description' => 'max'])
         ->assertNotNotified();
 });
+
+test('the seo title is saved without surrounding or double spaces', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => 'Woonkamer Oldenzaal',
+            'seo_title' => '  Woonkamer   in Oldenzaal ',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Project::query()->where('slug', 'woonkamer-oldenzaal')->value('seo_title'))->toBe('Woonkamer in Oldenzaal');
+});

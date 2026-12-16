@@ -33,7 +33,8 @@ class SeoSection
                 TextInput::make('seo_title')
                     ->label('SEO-titel')
                     ->helperText('Leeg laten om de titel te gebruiken. De sitenaam wordt automatisch toegevoegd.')
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Str::squish($state) : null),
                 Textarea::make('seo_description')
                     ->label('Meta-omschrijving')
                     ->helperText('Korte samenvatting voor zoekresultaten. Leeg laten om automatisch het begin van de tekst te gebruiken.')

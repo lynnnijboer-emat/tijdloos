@@ -3,6 +3,7 @@
 use App\Filament\Resources\Services\Pages\EditService;
 use App\Models\Service;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\ServiceFaqExampleSeeder;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -180,4 +181,12 @@ test('the edit page still opens when a stored question is malformed', function (
     $service = Service::factory()->create(['faqs' => [['question' => 'Goede vraag', 'answer' => 'Antwoord'], ['answer' => 'Zonder vraag']]]);
 
     Livewire::test(EditService::class, ['record' => $service->id])->assertOk();
+});
+
+test('the default database seeder does not add the example questions', function () {
+    $service = Service::factory()->create(['slug' => ServiceFaqExampleSeeder::SERVICE_SLUG]);
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect($service->fresh()->faqs)->toBeNull();
 });

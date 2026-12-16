@@ -36,7 +36,7 @@ test('the ssr bundle is built from the ssr entry to the configured path', functi
         ->toBe('vite build && vite build --ssr');
 });
 
-test('ssr is on by default and off in the test suite', function () {
+test('ssr is off unless the environment turns it on', function () {
     expect(config('inertia.ssr.enabled'))->toBeFalse();
 
     $testValue = getenv('INERTIA_SSR_ENABLED');
@@ -52,7 +52,7 @@ test('ssr is on by default and off in the test suite', function () {
         }
     }
 
-    expect($defaultConfig['ssr']['enabled'])->toBeTrue();
+    expect($defaultConfig['ssr']['enabled'])->toBeFalse();
 });
 
 test('the browser hydrates server-rendered pages with the same title as the ssr entry', function () {

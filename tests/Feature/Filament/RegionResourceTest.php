@@ -109,3 +109,11 @@ test('the seeder adds an unpublished example region without overwriting existing
 
     expect(Region::query()->where('slug', 'oldenzaal')->sole()->intro)->toBe('<p>Tekst van de klant</p>');
 });
+
+test('images in the region intro are stored on the public disk', function () {
+    $source = (string) file_get_contents(app_path('Filament/Resources/Regions/Schemas/RegionForm.php'));
+
+    expect($source)
+        ->toContain("->fileAttachmentsDisk('public')")
+        ->toContain("->fileAttachmentsVisibility('public')");
+});

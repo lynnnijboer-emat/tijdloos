@@ -144,7 +144,7 @@ Open the site without the Vite dev server running (`public/hot` must not exist).
 
 **Production** needs:
 
-1. `INERTIA_SSR_ENABLED=true` in the production `.env` (`INERTIA_SSR_URL` defaults to `http://127.0.0.1:13714`).
+1. `INERTIA_SSR_ENABLED=true` in the production `.env` (SSR is off when it is missing) (`INERTIA_SSR_URL` defaults to `http://127.0.0.1:13714`).
 2. `npm run build:ssr` instead of `npm run build` in the build step, so `bootstrap/ssr/` is deployed with the release.
 3. A long-running Node 22+ process: `php artisan inertia:start-ssr`, kept alive by a process manager and restarted after each deploy (`php artisan inertia:stop-ssr`; the process manager starts it again with the new bundle).
 

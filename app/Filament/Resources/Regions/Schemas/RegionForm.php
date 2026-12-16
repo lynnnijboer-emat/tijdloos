@@ -44,6 +44,9 @@ class RegionForm
                             ->unique(ignoreRecord: true),
                         RichEditor::make('intro')
                             ->label('Introductietekst')
+                            ->fileAttachmentsDisk('public')
+                            ->fileAttachmentsDirectory('regions/content')
+                            ->fileAttachmentsVisibility('public')
                             ->columnSpanFull(),
                     ]),
                 Section::make('Publicatie')
