@@ -26,6 +26,9 @@ class ProjectFactory extends Factory
             'slug' => Str::slug($title),
             'content' => '<p>'.fake()->paragraph().'</p>',
             'cover_image_path' => null,
+            'seo_title' => null,
+            'seo_description' => null,
+            'seo_image' => null,
             'published_at' => now()->subDay(),
         ];
     }

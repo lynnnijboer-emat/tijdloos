@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Services\Schemas;
 
 use App\Enums\ServiceAudience;
+use App\Filament\Schemas\SeoSection;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -116,6 +117,7 @@ class ServiceForm
                             ->reorderable()
                             ->defaultItems(0),
                     ]),
+                SeoSection::make(imageDirectory: 'services/seo', imageFallbackLabel: 'de foto van de dienst'),
             ]);
     }
 }

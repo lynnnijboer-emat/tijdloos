@@ -21,6 +21,8 @@ export type ServicePackage = {
 export type ServiceDetail = {
     title: string;
     slug: string;
+    /** Document title: the SEO title from the admin, or the title. */
+    seo_title: string;
     audience: ServiceAudienceOption;
     description: string;
     details_heading: string | null;

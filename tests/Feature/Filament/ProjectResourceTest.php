@@ -249,3 +249,61 @@ test('a project keeps its own slug when edited', function () {
         ->call('save')
         ->assertHasNoFormErrors();
 });
+
+test('a project can be created with seo title, meta description and share image', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => 'Landelijke keuken',
+            'seo_title' => 'Landelijke keuken in Lonneker',
+            'seo_description' => 'Een warme, landelijke keuken met veel hout en natuursteen.',
+            'seo_image' => [UploadedFile::fake()->image('delen.jpg', 1200, 630)],
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors()
+        ->assertNotified();
+
+    $project = Project::query()->where('slug', 'landelijke-keuken')->firstOrFail();
+
+    expect($project->seo_title)->toBe('Landelijke keuken in Lonneker')
+        ->and($project->seo_description)->toBe('Een warme, landelijke keuken met veel hout en natuursteen.')
+        ->and($project->seo_image)->toStartWith('projects/seo/');
+
+    Storage::disk('public')->assertExists((string) $project->seo_image);
+});
+
+test('the seo fields of a project can be cleared', function () {
+    Storage::disk('public')->put('projects/seo/delen.jpg', 'image');
+    $project = Project::factory()->create([
+        'seo_title' => 'Oude SEO-titel',
+        'seo_description' => 'Oude omschrijving.',
+        'seo_image' => 'projects/seo/delen.jpg',
+    ]);
+
+    Livewire::test(EditProject::class, ['record' => $project->id])
+        ->assertSchemaStateSet(['seo_title' => 'Oude SEO-titel', 'seo_description' => 'Oude omschrijving.'])
+        ->fillForm([
+            'seo_title' => '',
+            'seo_description' => '',
+            'seo_image' => null,
+        ])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    assertDatabaseHas(Project::class, [
+        'id' => $project->id,
+        'seo_title' => null,
+        'seo_description' => null,
+        'seo_image' => null,
+    ]);
+});
+
+test('the meta description of a project is at most 160 characters', function () {
+    Livewire::test(CreateProject::class)
+        ->fillForm([
+            'title' => 'Landelijke keuken',
+            'seo_description' => str_repeat('a', 161),
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['seo_description' => 'max'])
+        ->assertNotNotified();
+});

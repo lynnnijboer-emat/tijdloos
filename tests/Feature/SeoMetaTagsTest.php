@@ -175,3 +175,96 @@ test('excerpts strip markup, collapse whitespace and stay within the description
         ->and(SeoMeta::excerpt('<p>Een</p><p>twee&nbsp;&amp;  drie</p>'))->toBe('Een twee & drie')
         ->and(SeoMeta::excerpt(str_repeat('woord ', 50)))->toBe(rtrim(str_repeat('woord ', 26)).'…');
 });
+
+test('a project page uses the seo title, description and share image from the admin', function () {
+    $project = Project::factory()->create([
+        'title' => 'Verbouwing Oldenzaal',
+        'content' => '<p>Een lichte woonkamer.</p>',
+        'cover_image_path' => 'wordpress/cover.jpg',
+        'seo_title' => 'Woonkamer verbouwen in Oldenzaal',
+        'seo_description' => 'Zo werd een donkere jaren-70 woonkamer een licht en tijdloos interieur.',
+        'seo_image' => 'projects/seo/delen.jpg',
+    ]);
+
+    $response = $this->get(route('portfolio.show', $project))->assertOk();
+    $head = seoServerHead($response->getContent());
+
+    expect($head['title'])->toBe('Woonkamer verbouwen in Oldenzaal - Tijdloos Thuis')
+        ->and($head['meta'])->toMatchArray([
+            'description' => 'Zo werd een donkere jaren-70 woonkamer een licht en tijdloos interieur.',
+            'og:title' => 'Woonkamer verbouwen in Oldenzaal - Tijdloos Thuis',
+            'og:description' => 'Zo werd een donkere jaren-70 woonkamer een licht en tijdloos interieur.',
+            'og:image' => Storage::disk('public')->url('projects/seo/delen.jpg'),
+            'twitter:image' => Storage::disk('public')->url('projects/seo/delen.jpg'),
+        ]);
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('project.title', 'Verbouwing Oldenzaal')
+        ->where('project.seoTitle', 'Woonkamer verbouwen in Oldenzaal')
+    );
+});
+
+test('a service page uses the seo title, description and share image from the admin', function () {
+    $service = Service::factory()->create([
+        'title' => 'Advies aan huis',
+        'image_path' => 'services/advies.jpg',
+        'seo_title' => 'Interieuradvies aan huis in Twente',
+        'seo_description' => 'Persoonlijk interieuradvies bij jou thuis, met een helder verslag.',
+        'seo_image' => 'services/seo/delen.jpg',
+    ]);
+
+    $response = $this->get(route('services.show', $service))->assertOk();
+    $head = seoServerHead($response->getContent());
+
+    expect($head['title'])->toBe('Interieuradvies aan huis in Twente - Tijdloos Thuis')
+        ->and($head['meta'])->toMatchArray([
+            'description' => 'Persoonlijk interieuradvies bij jou thuis, met een helder verslag.',
+            'og:title' => 'Interieuradvies aan huis in Twente - Tijdloos Thuis',
+            'og:image' => Storage::disk('public')->url('services/seo/delen.jpg'),
+        ]);
+
+    $response->assertInertia(fn (Assert $page) => $page
+        ->where('service.title', 'Advies aan huis')
+        ->where('service.seo_title', 'Interieuradvies aan huis in Twente')
+    );
+});
+
+test('a project page falls back to its own title, text and cover image when the seo fields are empty', function (?string $empty) {
+    $project = Project::factory()->create([
+        'title' => 'Verbouwing Oldenzaal',
+        'content' => '<p>Een lichte woonkamer.</p>',
+        'cover_image_path' => 'wordpress/cover.jpg',
+        'seo_title' => $empty,
+        'seo_description' => $empty,
+        'seo_image' => $empty,
+    ]);
+
+    $response = $this->get(route('portfolio.show', $project))->assertOk();
+    $head = seoServerHead($response->getContent());
+
+    expect($head['title'])->toBe('Verbouwing Oldenzaal - Tijdloos Thuis')
+        ->and($head['meta']['description'])->toBe('Een lichte woonkamer.')
+        ->and($head['meta']['og:image'])->toBe(Storage::disk('public')->url('wordpress/cover.jpg'));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('project.seoTitle', 'Verbouwing Oldenzaal'));
+})->with(['null' => [null], 'empty string' => ['']]);
+
+test('a service page falls back to its own title, description and image when the seo fields are empty', function (?string $empty) {
+    $service = Service::factory()->create([
+        'title' => 'Advies aan huis',
+        'description' => '<p>Persoonlijk advies.</p>',
+        'image_path' => 'services/advies.jpg',
+        'seo_title' => $empty,
+        'seo_description' => $empty,
+        'seo_image' => $empty,
+    ]);
+
+    $response = $this->get(route('services.show', $service))->assertOk();
+    $head = seoServerHead($response->getContent());
+
+    expect($head['title'])->toBe('Advies aan huis - Tijdloos Thuis')
+        ->and($head['meta']['description'])->toBe('Persoonlijk advies.')
+        ->and($head['meta']['og:image'])->toBe(Storage::disk('public')->url('services/advies.jpg'));
+
+    $response->assertInertia(fn (Assert $page) => $page->where('service.seo_title', 'Advies aan huis'));
+})->with(['null' => [null], 'empty string' => ['']]);

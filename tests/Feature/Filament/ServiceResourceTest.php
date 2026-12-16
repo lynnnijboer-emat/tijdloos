@@ -217,3 +217,36 @@ test('a negative price is rejected', function () {
         ->call('save')
         ->assertHasFormErrors(['price' => 'min']);
 });
+
+test('the seo title, meta description and share image of a service can be edited', function () {
+    Storage::fake('public');
+    $service = Service::factory()->create();
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm([
+            'seo_title' => 'Interieuradvies aan huis in Twente',
+            'seo_description' => 'Persoonlijk interieuradvies bij jou thuis, met een helder verslag.',
+            'seo_image' => [UploadedFile::fake()->image('delen.jpg', 1200, 630)],
+        ])
+        ->call('save')
+        ->assertNotified()
+        ->assertHasNoFormErrors();
+
+    $service->refresh();
+
+    expect($service->seo_title)->toBe('Interieuradvies aan huis in Twente')
+        ->and($service->seo_description)->toBe('Persoonlijk interieuradvies bij jou thuis, met een helder verslag.')
+        ->and($service->seo_image)->toStartWith('services/seo/');
+
+    Storage::disk('public')->assertExists((string) $service->seo_image);
+});
+
+test('the meta description of a service is at most 160 characters', function () {
+    $service = Service::factory()->create();
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm(['seo_description' => str_repeat('a', 161)])
+        ->call('save')
+        ->assertHasFormErrors(['seo_description' => 'max'])
+        ->assertNotNotified();
+});

@@ -21,6 +21,7 @@ test('the service detail page shows the service', function () {
             ->has('service', fn (Assert $detail) => $detail
                 ->where('title', 'Advies aan huis')
                 ->where('slug', 'advies-aan-huis')
+                ->where('seo_title', 'Advies aan huis')
                 ->where('audience', ['value' => 'particulier', 'label' => 'Particulier'])
                 ->where('description', '<p>Ik kom <strong>bij je thuis</strong>.</p>')
                 ->where('expectations', ['Persoonlijk advies', 'Moodboard'])
