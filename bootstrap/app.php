@@ -35,9 +35,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);
 
-        // Unknown URLs get the Dutch 404 page in the public layout instead of Laravel's default error page.
+        /**
+         * Unknown URLs on the public site get the Dutch 404 page in the public layout instead of Laravel's
+         * default error page. JSON requests and the Filament admin panel keep their own 404 response.
+         */
         Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ?ExceptionResponse {
-            if ($response->statusCode() !== 404 || $response->request->expectsJson()) {
+            $request = $response->request;
+
+            if ($response->statusCode() !== 404 || $request->expectsJson() || $request->is('admin', 'admin/*', 'livewire*')) {
                 return null;
             }
 

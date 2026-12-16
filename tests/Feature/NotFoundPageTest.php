@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Project;
+use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -35,6 +36,14 @@ test('a json request to an unknown url keeps the plain json 404', function () {
         ->assertNotFound()
         ->assertHeaderMissing('X-Inertia')
         ->assertJsonStructure(['message']);
+});
+
+test('an unknown admin url keeps the default 404 instead of the public page', function () {
+    $this->actingAs(User::factory()->create())
+        ->get('/admin/bestaat-niet')
+        ->assertNotFound()
+        ->assertHeaderMissing('X-Inertia')
+        ->assertDontSee('Errors/NotFound');
 });
 
 test('old urls are still redirected by the fallback route', function () {
