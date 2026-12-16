@@ -67,6 +67,21 @@ test('the desktop submenu keeps hover, focus, click, aria-expanded and an instan
         ->toContain(':aria-expanded="openMobileSubmenus.includes(item.title)"');
 });
 
+test('the mobile menu is a full-screen sheet with logo, contact button and escape to close', function () {
+    $layoutSource = componentSource('layouts/PublicLayout.vue');
+
+    expect($layoutSource)
+        ->toContain('class="fixed inset-0 z-45 flex flex-col overflow-y-auto bg-sand')
+        ->toContain('<img src="/images/logo-mark.png" alt="Tijdloos Thuis" class="size-10"')
+        ->toContain("document.documentElement.classList.toggle('overflow-hidden', isOpen)")
+        ->toContain("document.documentElement.classList.remove('overflow-hidden')")
+        ->toContain("document.addEventListener('keydown', closeMobileMenuOnEscape)")
+        ->toContain("document.removeEventListener('keydown', closeMobileMenuOnEscape)")
+        ->toContain('mobileMenuButton.value?.focus()')
+        ->toMatch('/v-if="mobileContactLink"[^>]*class="[^"]*\\bbtn\\b[^"]*\\bbtn-primary\\b[^"]*"/')
+        ->toContain('v-for="item in mobileLinks"');
+});
+
 test('the menu link colors fade when the header leaves the dark hero', function () {
     $layoutSource = componentSource('layouts/PublicLayout.vue');
 

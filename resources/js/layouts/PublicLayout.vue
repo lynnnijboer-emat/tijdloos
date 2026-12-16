@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import type { InertiaLinkProps } from '@inertiajs/vue3';
-import { Facebook, Instagram, Linkedin, Mail, Menu, Phone, Triangle, X } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { ChevronDown, Facebook, Instagram, Linkedin, Mail, Menu, Phone, Triangle, X } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import CookieConsentBanner from '@/components/CookieConsentBanner.vue';
 import WhatsAppButton from '@/components/WhatsAppButton.vue';
 import { useCookieConsent } from '@/composables/useCookieConsent';
@@ -105,6 +105,25 @@ const { openSettings: openCookieSettings } = useCookieConsent();
 
 const isMobileMenuOpen = ref(false);
 const isPastOverlayHero = ref(false);
+const mobileMenuButton = ref<HTMLButtonElement | null>(null);
+
+/** The mobile menu shows the contact link as a button below the other links. */
+const mobileLinks = navigation.filter((item) => !item.isButton);
+const mobileContactLink = navigation.find((item) => item.isButton);
+
+/** While the full-screen mobile menu is open, the page behind it does not scroll. */
+watch(isMobileMenuOpen, (isOpen) => document.documentElement.classList.toggle('overflow-hidden', isOpen));
+
+function closeMobileMenu(): void {
+    isMobileMenuOpen.value = false;
+}
+
+function closeMobileMenuOnEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && isMobileMenuOpen.value) {
+        closeMobileMenu();
+        mobileMenuButton.value?.focus();
+    }
+}
 
 /** Height of the floating menu including its top offset, in pixels. */
 const FLOATING_MENU_BOTTOM = 90;
@@ -128,10 +147,13 @@ onMounted(() => {
 });
 
 onMounted(() => document.addEventListener('pointerdown', closeDesktopSubmenuOnPointerDownOutside));
+onMounted(() => document.addEventListener('keydown', closeMobileMenuOnEscape));
 
 onBeforeUnmount(() => {
     window.removeEventListener('scroll', updateHeroScrollState);
     document.removeEventListener('pointerdown', closeDesktopSubmenuOnPointerDownOutside);
+    document.removeEventListener('keydown', closeMobileMenuOnEscape);
+    document.documentElement.classList.remove('overflow-hidden');
 });
 
 function desktopLinkClass(item: PublicNavItem): string {
@@ -273,30 +295,36 @@ function toggleMobileSubmenu(title: string): void {
                 </nav>
             </div>
 
-            <button type="button" class="fixed top-4 right-4 z-50 flex size-11 items-center justify-center rounded-full bg-ink text-white shadow-md lg:hidden" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu" :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'" @click="isMobileMenuOpen = !isMobileMenuOpen">
-                <Transition v-bind="fade">
-                    <X v-if="isMobileMenuOpen" class="absolute inset-0 m-auto size-6" aria-hidden="true" />
-                    <Menu v-else class="absolute inset-0 m-auto size-6" aria-hidden="true" />
-                </Transition>
-            </button>
+            <!-- Mobile: a floating bar with the logo and the menu button, like the desktop menu. -->
+            <div class="fixed inset-x-4 top-4 z-50 flex items-center justify-between rounded-full py-2 pr-2 pl-3 shadow-[1.5px_0_3px_rgb(0_0_0/0.13)] backdrop-blur-[75px] transition-colors duration-(--duration-hover) ease-soft lg:hidden" :class="isMobileMenuOpen ? 'bg-white' : 'bg-[rgb(128_128_128/0.28)]'">
+                <Link :href="home()" class="shrink-0" aria-label="Tijdloos Thuis - home" @click="closeMobileMenu">
+                    <img src="/images/logo-mark.png" alt="Tijdloos Thuis" class="size-10" width="150" height="150" />
+                </Link>
+                <button ref="mobileMenuButton" type="button" class="relative flex size-11 items-center justify-center rounded-full bg-ink text-white" :aria-expanded="isMobileMenuOpen" aria-controls="mobile-menu" :aria-label="isMobileMenuOpen ? 'Menu sluiten' : 'Menu openen'" @click="isMobileMenuOpen = !isMobileMenuOpen">
+                    <Transition v-bind="fade">
+                        <X v-if="isMobileMenuOpen" class="absolute inset-0 m-auto size-6" aria-hidden="true" />
+                        <Menu v-else class="absolute inset-0 m-auto size-6" aria-hidden="true" />
+                    </Transition>
+                </button>
+            </div>
 
             <Transition v-bind="fadeSlideDown">
-                <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="fixed inset-x-4 top-[72px] z-40 max-h-[calc(100vh-88px)] overflow-y-auto bg-white shadow-md lg:hidden">
-                    <ul>
-                        <li v-for="item in navigation" :key="item.title">
-                            <div class="flex items-center" :class="isActive(item) ? 'bg-ink text-white' : 'text-ink-soft'">
-                                <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="block flex-1 px-5 py-3 text-base" :aria-current="isActive(item) ? 'page' : undefined">
+                <nav v-show="isMobileMenuOpen" id="mobile-menu" aria-label="Mobiel menu" class="fixed inset-0 z-45 flex flex-col overflow-y-auto bg-sand px-6 pt-28 pb-10 lg:hidden">
+                    <ul class="divide-y divide-ink/10 border-y border-ink/10">
+                        <li v-for="item in mobileLinks" :key="item.title">
+                            <div class="flex items-center justify-between gap-4">
+                                <component :is="linkTag(item.href)" :href="toUrl(item.href)" class="flex-1 py-4 font-display text-2xl transition-colors duration-(--duration-hover) ease-soft" :class="isActive(item) ? 'text-brand' : 'text-ink hover:text-brand'" :aria-current="isActive(item) ? 'page' : undefined" @click="closeMobileMenu">
                                     {{ item.title }}
                                 </component>
-                                <button v-if="item.children" type="button" class="flex size-11 items-center justify-center" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
-                                    <Triangle class="size-2.5 fill-current transition motion-reduce:transition-none" :class="openMobileSubmenus.includes(item.title) ? 'rotate-0' : 'rotate-180'" />
+                                <button v-if="item.children" type="button" class="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors duration-(--duration-hover) ease-soft hover:bg-white hover:text-brand" :aria-expanded="openMobileSubmenus.includes(item.title)" :aria-label="`Submenu ${item.title}`" @click="toggleMobileSubmenu(item.title)">
+                                    <ChevronDown class="size-5 motion-safe:transition-transform motion-safe:duration-200" :class="{ 'rotate-180': openMobileSubmenus.includes(item.title) }" aria-hidden="true" />
                                 </button>
                             </div>
                             <Transition v-if="item.children" v-bind="expand">
                                 <div v-show="openMobileSubmenus.includes(item.title)" class="grid">
-                                    <ul class="min-h-0 overflow-hidden pl-4">
-                                        <li v-for="child in item.children" :key="child.title">
-                                            <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block px-5 py-3 text-base text-ink-soft">
+                                    <ul class="min-h-0 overflow-hidden">
+                                        <li v-for="child in item.children" :key="child.title" class="last:pb-4">
+                                            <component :is="linkTag(child.href)" :href="toUrl(child.href)" class="block border-l-2 py-2.5 pl-4 text-base transition-colors duration-(--duration-hover) ease-soft" :class="isCurrentOrParentUrl(child.href) ? 'border-brand text-brand' : 'border-ink/15 text-ink-soft hover:text-brand'" :aria-current="isCurrentOrParentUrl(child.href) ? 'page' : undefined" @click="closeMobileMenu">
                                                 {{ child.title }}
                                             </component>
                                         </li>
@@ -305,11 +333,33 @@ function toggleMobileSubmenu(title: string): void {
                             </Transition>
                         </li>
                     </ul>
+
+                    <component :is="linkTag(mobileContactLink.href)" v-if="mobileContactLink" :href="toUrl(mobileContactLink.href)" class="mt-8 btn w-full justify-center btn-primary" :aria-current="isActive(mobileContactLink) ? 'page' : undefined" @click="closeMobileMenu">
+                        {{ mobileContactLink.title }}
+                    </component>
+
+                    <div class="mt-auto space-y-1 pt-10 text-sm text-ink-soft">
+                        <a :href="`mailto:${contactEmail}`" class="flex items-center gap-2 py-1.5 transition-colors duration-(--duration-hover) ease-soft hover:text-brand">
+                            <Mail class="size-4" aria-hidden="true" />
+                            {{ contactEmail }}
+                        </a>
+                        <a :href="contactPhone.href" class="flex items-center gap-2 py-1.5 transition-colors duration-(--duration-hover) ease-soft hover:text-brand">
+                            <Phone class="size-4" aria-hidden="true" />
+                            {{ contactPhone.label }}
+                        </a>
+                        <ul class="flex gap-3 pt-4">
+                            <li v-for="social in socials" :key="social.title">
+                                <a :href="social.href" target="_blank" rel="noopener noreferrer" :aria-label="social.title" class="flex size-11 items-center justify-center rounded-full bg-white text-ink transition-colors duration-(--duration-hover) ease-soft hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white">
+                                    <component :is="social.icon" class="size-5" aria-hidden="true" />
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </nav>
             </Transition>
         </header>
 
-        <main class="flex-1" :class="{ 'pt-16 lg:pt-28': !overlayHeader }">
+        <main class="flex-1" :class="{ 'pt-24 lg:pt-28': !overlayHeader }">
             <slot />
         </main>
 
