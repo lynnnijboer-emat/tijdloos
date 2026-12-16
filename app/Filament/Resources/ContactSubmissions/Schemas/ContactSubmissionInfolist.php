@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContactSubmissions\Schemas;
 
+use App\Filament\Resources\ContactSubmissions\ContactSubmissionResource;
 use App\Models\ContactSubmission;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -26,10 +27,12 @@ class ContactSubmissionInfolist
                             ->copyable(),
                         TextEntry::make('created_at')
                             ->label('Ontvangen op')
-                            ->dateTime('j M Y, H:i'),
+                            ->dateTime('j M Y, H:i')
+                            ->timezone(ContactSubmissionResource::DisplayTimezone),
                         TextEntry::make('read_at')
                             ->label('Gelezen op')
                             ->dateTime('j M Y, H:i')
+                            ->timezone(ContactSubmissionResource::DisplayTimezone)
                             ->placeholder('Nog niet gelezen'),
                     ]),
                 Section::make('Bericht')

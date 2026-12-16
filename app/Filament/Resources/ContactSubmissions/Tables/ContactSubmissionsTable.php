@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ContactSubmissions\Tables;
 
+use App\Filament\Resources\ContactSubmissions\ContactSubmissionResource;
 use App\Filament\Resources\ContactSubmissions\ReplyByEmailAction;
 use App\Models\ContactSubmission;
 use Filament\Actions\BulkActionGroup;
@@ -34,9 +35,11 @@ class ContactSubmissionsTable
                 TextColumn::make('created_at')
                     ->label('Ontvangen')
                     ->dateTime('j M Y, H:i')
+                    ->timezone(ContactSubmissionResource::DisplayTimezone)
                     ->sortable(),
             ])
             ->defaultSort(self::latestFirst(...))
+            ->splitSearchTerms()
             ->filters([
                 TernaryFilter::make('read_at')
                     ->label('Status')

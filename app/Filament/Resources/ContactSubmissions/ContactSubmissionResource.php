@@ -19,6 +19,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ContactSubmissionResource extends Resource
 {
+    /**
+     * Mirel reads the admin in Dutch time, while the app stores times in UTC.
+     */
+    public const string DisplayTimezone = 'Europe/Amsterdam';
+
     protected static ?string $model = ContactSubmission::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInbox;

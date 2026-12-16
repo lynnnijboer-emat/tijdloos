@@ -46,7 +46,22 @@ test('submissions can be searched by name and e-mail address', function (string 
     'first name' => ['Anna'],
     'last name' => ['Vries'],
     'e-mail address' => ['anna@example'],
+    'full name' => ['Anna de Vries'],
 ]);
+
+test('submission times are shown in Dutch time', function () {
+    $submission = ContactSubmission::factory()->create([
+        'created_at' => '2026-07-01 12:05:00',
+        'read_at' => '2026-07-02 08:30:00',
+    ]);
+
+    Livewire::test(ListContactSubmissions::class)
+        ->assertSee('1 Jul 2026, 14:05');
+
+    Livewire::test(ViewContactSubmission::class, ['record' => $submission->id])
+        ->assertSee('1 Jul 2026, 14:05')
+        ->assertSee('2 Jul 2026, 10:30');
+});
 
 test('submissions can be filtered by read status', function () {
     $unread = ContactSubmission::factory()->create();
