@@ -21,15 +21,28 @@ test('the headings, steps and card grids of the live site fade in', function (st
         ->and(substr_count($source, 'v-reveal="{ delay: revealStagger(index), fade: true }"'))
         ->toBe($staggeredReveals);
 })->with([
-    'home headings, services, projects and reviews' => ['pages/Home.vue', 8, 2],
-    'page hero heading' => ['components/pages/PageHero.vue', 1, 0],
-    'image and text heading' => ['components/pages/ImageTextSection.vue', 2, 0],
+    'shared section heading (label and heading)' => ['components/pages/SectionHeading.vue', 2, 0],
+    'home contact heading, projects and reviews' => ['pages/Home.vue', 1, 2],
     'process steps' => ['components/pages/ProcessSteps.vue', 0, 1],
-    'portfolio heading and grid' => ['pages/Portfolio/Index.vue', 2, 1],
+    'portfolio grid' => ['pages/Portfolio/Index.vue', 0, 1],
     'service card grid' => ['components/services/ServiceCardGrid.vue', 0, 1],
-    'services heading' => ['pages/Services/Index.vue', 2, 0],
-    'service package heading' => ['pages/Services/Audience.vue', 2, 0],
-    'service page heading' => ['pages/Services/Show.vue', 2, 0],
+]);
+
+test('page and section headings use the shared heading components, so they all fade in the same way', function (string $file, string $component) {
+    $source = (string) file_get_contents(resource_path("js/{$file}"));
+
+    expect($source)->toContain("<{$component}");
+})->with([
+    'home sections' => ['pages/Home.vue', 'SectionHeading'],
+    'image and text section' => ['components/pages/ImageTextSection.vue', 'SectionHeading'],
+    'page hero' => ['components/pages/PageHero.vue', 'SectionHeading'],
+    'portfolio' => ['pages/Portfolio/Index.vue', 'PageHero'],
+    'services' => ['pages/Services/Index.vue', 'PageHero'],
+    'service package' => ['pages/Services/Audience.vue', 'PageHero'],
+    'service page' => ['pages/Services/Show.vue', 'PageHero'],
+    'contact' => ['pages/Contact.vue', 'PageHero'],
+    'partners' => ['pages/Partners.vue', 'PageHero'],
+    'magazine' => ['pages/Magazine.vue', 'PageHero'],
 ]);
 
 test('staggered reveals step about 120 ms apart and stop growing after six items', function () {

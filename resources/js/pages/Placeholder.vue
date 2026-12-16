@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHero from '@/components/pages/PageHero.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 
 defineProps<{
@@ -8,9 +9,8 @@ defineProps<{
 
 <template>
     <PublicLayout :title="title">
-        <section class="mx-auto max-w-3xl px-6 py-24 text-center">
-            <h1 class="font-display text-4xl text-brand">{{ title }}</h1>
-            <p class="mt-4 text-ink-soft">Deze pagina is binnenkort beschikbaar.</p>
-        </section>
+        <PageHero :title="title">
+            <p>Deze pagina is binnenkort beschikbaar.</p>
+        </PageHero>
     </PublicLayout>
 </template>

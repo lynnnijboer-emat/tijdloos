@@ -33,7 +33,7 @@ const isDark = computed(() => props.tone === 'dark');
 const labelClass = computed(() => (isDark.value ? 'text-white' : 'text-ink'));
 const errorClass = computed(() => (isDark.value ? 'text-white' : 'text-red-700'));
 const inputClass = computed(() => ['mt-2 block w-full rounded-none border bg-white px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:outline-2 focus:outline-offset-2', isDark.value ? 'border-white/40 focus:outline-white' : 'border-stone focus:outline-brand']);
-const buttonClass = computed(() => ['inline-flex items-center rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition disabled:cursor-not-allowed disabled:opacity-60', isDark.value ? 'bg-white text-brand hover:bg-sand' : 'bg-brand text-white hover:bg-brand-dark']);
+const buttonClass = computed(() => ['btn', isDark.value ? 'btn-inverse' : 'btn-primary']);
 </script>
 
 <template>
@@ -75,7 +75,7 @@ const buttonClass = computed(() => ['inline-flex items-center rounded-full px-8 
 
         <div class="sm:col-span-2">
             <button type="submit" :disabled="processing" :aria-busy="processing" :class="buttonClass">
-                <Loader2Icon v-if="processing" class="mr-2 size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                <Loader2Icon v-if="processing" class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                 {{ processing ? 'Versturen…' : 'Verstuur bericht' }}
             </button>
         </div>

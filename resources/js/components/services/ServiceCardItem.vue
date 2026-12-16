@@ -7,6 +7,7 @@ import type { ServiceCard } from '@/types/services';
 
 defineProps<{
     service: ServiceCard;
+    headingLevel?: 'h2' | 'h3';
 }>();
 </script>
 
@@ -15,9 +16,9 @@ defineProps<{
     <Link :href="serviceShow.url(service.slug)" class="group relative isolate block h-[250px] overflow-hidden rounded-[20px] bg-stone">
         <ResponsiveImage v-if="service.image_url" :src="service.image_url" :srcset="service.image_srcset" sizes="(min-width: 1280px) 36rem, (min-width: 640px) 50vw, 100vw" alt="" class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105" />
         <span aria-hidden="true" class="absolute inset-0 -z-10 bg-black/37 transition-colors duration-(--duration-zoom) ease-soft group-hover:bg-transparent group-focus-visible:bg-transparent" />
-        <span aria-hidden="true" class="absolute top-8 right-8 flex size-10 items-center justify-center rounded-full bg-white text-[#252525] opacity-0 transition-opacity duration-(--duration-zoom) ease-soft group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span aria-hidden="true" class="absolute top-8 right-8 flex size-10 items-center justify-center rounded-full bg-white text-ink opacity-0 transition-opacity duration-(--duration-zoom) ease-soft group-hover:opacity-100 group-focus-visible:opacity-100">
             <ArrowRight class="size-5 -rotate-40" />
         </span>
-        <h3 class="absolute inset-x-0 bottom-0 p-4 font-display text-[28px] leading-tight text-white sm:text-[32px]">{{ service.title }}</h3>
+        <component :is="headingLevel ?? 'h3'" class="absolute inset-x-0 bottom-0 p-4 font-display text-[28px] leading-tight text-white sm:text-[32px]">{{ service.title }}</component>
     </Link>
 </template>

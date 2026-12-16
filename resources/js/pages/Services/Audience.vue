@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHero from '@/components/pages/PageHero.vue';
 import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import type { ServiceAudienceOption, ServiceCard } from '@/types/services';
@@ -11,13 +12,10 @@ defineProps<{
 
 <template>
     <PublicLayout :title="`Pakket ${audience.label}`">
-        <section class="bg-sand px-6 py-20 text-center">
-            <p v-reveal="{ fade: true }" class="font-script text-brand text-3xl">Pakket</p>
-            <h1 v-reveal="{ delay: 120, fade: true }" class="font-display text-ink mt-2 text-4xl md:text-5xl">{{ audience.label }}</h1>
-        </section>
+        <PageHero label="Pakket" :title="audience.label" />
 
-        <section class="mx-auto max-w-6xl px-6 py-16">
-            <ServiceCardGrid :services="services" />
+        <section class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
+            <ServiceCardGrid :services="services" heading-level="h2" />
         </section>
     </PublicLayout>
 </template>

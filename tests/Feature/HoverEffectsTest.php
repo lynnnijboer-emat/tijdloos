@@ -72,12 +72,19 @@ test('the homepage shows its services with the shared photo cards', function () 
 });
 
 test('buttons and footer social icons fade their colour on hover and keyboard focus', function () use ($colorFade) {
+    $css = file_get_contents(resource_path('css/app.css'));
     $home = file_get_contents(resource_path('js/pages/Home.vue'));
     $layout = file_get_contents(resource_path('js/layouts/PublicLayout.vue'));
 
+    expect($css)
+        ->toContain('@utility btn {')
+        ->toContain('transition-duration: var(--duration-hover);')
+        ->toContain('transition-timing-function: var(--ease-soft);')
+        ->and(substr_count($css, "&:hover,\n    &:focus-visible {"))->toBe(3);
+
     expect($home)
-        ->toContain("{$colorFade} hover:bg-brand-dark focus-visible:bg-brand-dark")
-        ->toContain("{$colorFade} hover:bg-brand hover:text-white focus-visible:bg-brand focus-visible:text-white")
+        ->toMatch('/class="[^"]*\bbtn\b[^"]*\bbtn-primary\b/')
+        ->toMatch('/class="[^"]*\bbtn\b[^"]*\bbtn-outline\b/')
         ->not->toMatch('/\btransition hover:/');
 
     expect($layout)->toContain("bg-white/10 {$colorFade} hover:bg-brand focus-visible:bg-brand");

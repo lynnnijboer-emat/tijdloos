@@ -110,6 +110,72 @@
 }
 
 /*
+ * Buttons of the public site: one pill shape and type style for every call to action, so a
+ * primary, outline or inverse (on brand or dark backgrounds) button looks the same everywhere.
+ */
+@utility btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: calc(infinity* 1px);
+    border: 1px solid transparent;
+    padding: 0.75rem 2rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--duration-hover);
+    transition-timing-function: var(--ease-soft);
+
+    &:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 3px;
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+}
+
+@utility btn-primary {
+    background-color: var(--color-brand);
+    color: var(--color-white);
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--color-brand-dark);
+    }
+}
+
+@utility btn-outline {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--color-brand);
+        color: var(--color-white);
+    }
+}
+
+@utility btn-inverse {
+    background-color: var(--color-white);
+    color: var(--color-brand);
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--color-sand);
+    }
+
+    &:focus-visible {
+        outline-color: var(--color-white);
+    }
+}
+
+/*
  * Scroll reveal (see resources/js/lib/reveal.ts). Elements are only hidden once the inline
  * script in app.blade.php has added `reveal-enabled`, which it skips for visitors who prefer
  * reduced motion, so content stays visible without JavaScript and during SSR.
@@ -302,5 +368,15 @@
     }
     body {
         @apply bg-background text-foreground;
+    }
+
+    /*
+     * A visible keyboard focus ring in the colour of the element's own text, so it stays
+     * readable on white, sand, brand and dark backgrounds alike. Components with their own
+     * focus style override this with utilities.
+     */
+    :where(a, button, summary, [tabindex]):focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
     }
 }

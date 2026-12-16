@@ -7,9 +7,9 @@ const contactEmail = 'info@tijdloosthuis.nl';
 <template>
     <PublicLayout title="Privacyverklaring">
         <article class="mx-auto max-w-3xl px-6 py-16 sm:py-24">
-            <p role="note" class="mb-10 rounded border-l-4 border-brand bg-sand/40 p-4 text-sm text-ink"><strong>Concept:</strong> deze privacyverklaring is een eerste opzet en moet nog door Tijdloos Thuis worden gecontroleerd en aangevuld (onder andere bedrijfsgegevens en bewaartermijnen).</p>
+            <p role="note" class="mb-10 border-l-4 border-brand bg-sand p-4 text-sm text-ink"><strong>Concept:</strong> deze privacyverklaring is een eerste opzet en moet nog door Tijdloos Thuis worden gecontroleerd en aangevuld (onder andere bedrijfsgegevens en bewaartermijnen).</p>
 
-            <h1 class="font-display text-4xl text-brand">Privacyverklaring</h1>
+            <h1 class="font-display text-4xl text-ink sm:text-5xl">Privacyverklaring</h1>
             <p class="mt-4 text-ink-soft">Tijdloos Thuis gaat zorgvuldig om met je persoonsgegevens. In deze verklaring lees je welke gegevens ik verwerk, waarom, en welke rechten je hebt.</p>
 
             <div class="mt-10 space-y-8 text-ink-soft [&_h2]:font-display [&_h2]:text-2xl [&_h2]:text-ink [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">

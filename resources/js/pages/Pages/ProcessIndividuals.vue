@@ -28,7 +28,7 @@ const steps: ProcessStep[] = [
 
 <template>
     <PublicLayout title="Werkwijze particulier">
-        <PageHero title="Mijn werkwijze">
+        <PageHero label="Particulier" title="Mijn werkwijze">
             <p>Wanneer je kiest voor een totaaladvies, wordt het plan uitgewerkt in verschillende fases. Deze fases worden hieronder stap voor stap toegelicht. Wil je liever alleen bepaalde onderdelen van een totaaladvies afnemen? Dat kan natuurlijk ook!</p>
             <p>
                 Voor het basisadvies geldt een andere aanpak, die je kunt terugvinden op de
@@ -36,7 +36,7 @@ const steps: ProcessStep[] = [
             </p>
         </PageHero>
 
-        <section class="px-6 py-20 lg:py-28">
+        <section class="px-6 py-20 lg:px-8 lg:py-28">
             <ProcessSteps :steps="steps" />
         </section>
     </PublicLayout>

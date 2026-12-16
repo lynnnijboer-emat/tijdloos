@@ -29,11 +29,7 @@ const officeDetail: PageImage = {
             <p>Wil je een werk- of praktijkruimte die niet alleen functioneel is, maar ook uitstraalt wie je bent? Als interieurontwerper help ik bedrijven, praktijken en ondernemers om van hun ruimte een plek te maken waar klanten, patiënten of medewerkers zich prettig voelen — en die net zo professioneel oogt als jouw dienstverlening zelf.</p>
         </PageHero>
 
-        <ImageTextSection
-            label="zakelijk"
-            heading="Meer dan alleen inrichten"
-            :image="office"
-        >
+        <ImageTextSection label="Zakelijk" heading="Meer dan alleen inrichten" :image="office">
             <p>Of het nu gaat om een kantoor, praktijkruimte, wachtruimte of winkel: ik help je met een indeling, kleur- en materiaalgebruik en inrichtingsplan die praktisch zijn én je merk laten zien. Van adviesgesprek tot compleet 3D-ontwerp.</p>
             <p>
                 Benieuwd hoe dit proces eruitziet? Bekijk mijn
@@ -44,14 +40,9 @@ const officeDetail: PageImage = {
         </ImageTextSection>
 
         <div class="bg-sand">
-            <ImageTextSection
-                label="aan de slag"
-                heading="Samen naar een professionele, tijdloze ruimte"
-                :image="officeDetail"
-                image-right
-            >
+            <ImageTextSection label="Aan de slag" heading="Samen naar een professionele, tijdloze ruimte" :image="officeDetail" image-right>
                 <p>Ik werk voor uiteenlopende zakelijke klanten, van zzp’ers en praktijken tot kantoren. Ongeacht de branche: we beginnen altijd met een vrijblijvend kennismakingsgesprek, waarin we kijken wat jouw bedrijf nodig heeft.</p>
-                <Link :href="contact.url()" class="mt-4 inline-flex items-center rounded-full bg-brand px-8 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-brand-dark"> Plan een kennismaking </Link>
+                <Link :href="contact.url()" class="mt-4 btn btn-primary"> Plan een kennismaking </Link>
             </ImageTextSection>
         </div>
     </PublicLayout>
