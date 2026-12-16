@@ -21,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance']);
 
         // The only login is the Filament panel's; the public site has none.
-        $middleware->redirectGuestsTo('/admin/login');
+        $middleware->redirectGuestsTo(fn (): string => route('filament.admin.auth.login'));
 
         $middleware->web(prepend: [
             RedirectTrailingSlash::class,
