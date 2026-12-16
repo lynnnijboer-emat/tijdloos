@@ -18,7 +18,7 @@ use function Pest\Laravel\assertDatabaseMissing;
 beforeEach(function () {
     Storage::fake('public');
 
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 test('the project index lists projects', function () {

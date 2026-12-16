@@ -13,6 +13,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property CarbonImmutable|null $email_verified_at
+ * @property bool $is_admin
  */
 class User extends Authenticatable implements FilamentUser
 {
@@ -52,12 +53,16 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
+    /**
+     * Only users explicitly marked as admin may open the Filament panel.
+     */
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return $this->is_admin === true;
     }
 }
