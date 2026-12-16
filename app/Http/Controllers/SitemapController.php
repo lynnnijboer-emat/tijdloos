@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\ServiceAudience;
 use App\Models\Project;
+use App\Models\Region;
 use App\Models\Service;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Response;
@@ -59,6 +60,9 @@ class SitemapController extends Controller
                 route('services.show', $service),
                 $service->updated_at,
             )),
+            ...Region::query()->published()->orderBy('name')->get(['id', 'slug', 'updated_at'])->map(
+                fn (Region $region): array => $this->entry(route('regions.show', $region), $region->updated_at),
+            ),
             ...collect(self::STATIC_PAGE_ROUTES)
                 ->filter(fn (string $routeName): bool => Route::has($routeName))
                 ->map(fn (string $routeName): array => $this->entry(route($routeName), null)),

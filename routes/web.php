@@ -7,6 +7,7 @@ use App\Http\Controllers\MagazineController;
 use App\Http\Controllers\PartnersController;
 use App\Http\Controllers\ProjectIndexController;
 use App\Http\Controllers\ProjectShowController;
+use App\Http\Controllers\RegionShowController;
 use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\ServiceAudienceController;
 use App\Http\Controllers\ServiceIndexController;
@@ -23,6 +24,8 @@ Route::get('portfolio/{project:slug}', ProjectShowController::class)->name('port
 Route::get('diensten', ServiceIndexController::class)->name('services.index');
 Route::get('diensten/{audience}', ServiceAudienceController::class)->name('services.audience');
 Route::get('dienst/{service:slug}', ServiceShowController::class)->name('services.show');
+
+Route::get('interieurontwerp/{region:slug}', RegionShowController::class)->name('regions.show');
 
 Route::get('partners', PartnersController::class)->name('partners');
 Route::get('magazine', MagazineController::class)->name('magazine');
