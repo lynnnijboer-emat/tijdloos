@@ -30,6 +30,7 @@ export type ServiceDetail = {
     expectations: string[];
     features: string[];
     price_card: ServicePriceCard | null;
+    faqs: ServiceFaq[];
     image_url: string | null;
     image_srcset: string;
 };
@@ -39,4 +40,9 @@ export type ServicePriceCard = {
     subtitle: string | null;
     price: string | null;
     features: string[];
+};
+
+export type ServiceFaq = {
+    question: string;
+    answer: string;
 };

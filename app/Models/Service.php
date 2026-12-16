@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $price_subtitle
  * @property string|null $price
  * @property list<string>|null $price_features
+ * @property list<mixed>|null $faqs Question/answer pairs: list<array{question: string, answer: string}> when saved from the admin
  * @property string|null $image_path
  * @property string|null $seo_title
  * @property string|null $seo_description
@@ -64,6 +65,7 @@ class Service extends Model
         'price_subtitle',
         'price',
         'price_features',
+        'faqs',
         'image_path',
         'seo_title',
         'seo_description',
@@ -90,6 +92,7 @@ class Service extends Model
             'features' => 'array',
             'price' => 'decimal:2',
             'price_features' => 'array',
+            'faqs' => 'array',
         ];
     }
 
@@ -124,6 +127,27 @@ class Service extends Model
             'image_url' => $this->imageUrl(),
             'image_srcset' => $this->imageSrcset(),
         ];
+    }
+
+    /**
+     * The frequently asked questions that have both a question and an answer, trimmed.
+     *
+     * @return list<array{question: string, answer: string}>
+     */
+    public function filledFaqs(): array
+    {
+        $faqs = [];
+
+        foreach ($this->faqs ?? [] as $faq) {
+            $question = is_array($faq) && is_string($faq['question'] ?? null) ? trim($faq['question']) : '';
+            $answer = is_array($faq) && is_string($faq['answer'] ?? null) ? trim($faq['answer']) : '';
+
+            if ($question !== '' && $answer !== '') {
+                $faqs[] = ['question' => $question, 'answer' => $answer];
+            }
+        }
+
+        return $faqs;
     }
 
     /**

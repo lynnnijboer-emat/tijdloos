@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
+use App\Services\FaqPageSchema;
 use App\Services\HtmlSanitizer;
 use App\Services\SeoMeta;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,7 @@ class ServiceShowController extends Controller
 
         $description = $sanitizer->sanitize($service->description);
         $seoTitle = filled($service->seo_title) ? $service->seo_title : $service->title;
+        $faqs = $service->filledFaqs();
 
         return Inertia::render('Services/Show', [
             'service' => [
@@ -46,6 +48,7 @@ class ServiceShowController extends Controller
                 'expectations' => $this->filledItems($service->expectations),
                 'features' => $this->filledItems($service->features),
                 'price_card' => $this->priceCard($service),
+                'faqs' => $faqs,
                 'image_url' => $service->imageUrl(),
                 'image_srcset' => $service->imageSrcset(),
             ],
@@ -57,7 +60,7 @@ class ServiceShowController extends Controller
                 : SeoMeta::excerpt($description) ?? "{$service->title}: een dienst van Tijdloos Thuis.",
             image: filled($service->seo_image) ? Storage::disk('public')->url($service->seo_image) : $service->imageUrl(),
             canonical: route('services.show', $service),
-        ));
+        ))->withViewData('faqSchema', FaqPageSchema::from($faqs));
     }
 
     /**
