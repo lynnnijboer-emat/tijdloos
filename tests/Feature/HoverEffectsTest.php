@@ -71,7 +71,7 @@ test('service photo cards lift their dimming and show an arrow on hover and keyb
 });
 
 test('the homepage shows its services with the shared photo cards', function () {
-    expect(file_get_contents(resource_path('js/pages/Home.vue')))
+    expect(preg_replace('/\s+/', ' ', (string) file_get_contents(resource_path('js/pages/Home.vue'))))
         ->toContain('<ServiceCardGrid v-if="services.length > 0" :services="services"');
 });
 
