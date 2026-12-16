@@ -18,7 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->encryptCookies(except: ['appearance']);
+
+        // The only login is the Filament panel's; the public site has none.
+        $middleware->redirectGuestsTo('/admin/login');
 
         $middleware->web(prepend: [
             RedirectTrailingSlash::class,

@@ -1,5 +1,4 @@
 import type { vReveal } from '@/lib/reveal';
-import type { Auth } from '@/types/auth';
 
 declare global {
     interface ImportMetaEnv {
@@ -15,8 +14,6 @@ declare module '@inertiajs/core' {
                 name: string;
                 tagline: string;
             };
-            auth: Auth;
-            sidebarOpen: boolean;
             whatsappUrl: string | null;
             googleTagId: string | null;
             [key: string]: unknown;

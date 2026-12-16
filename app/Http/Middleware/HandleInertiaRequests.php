@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\User;
 use App\Services\SeoMeta;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -27,9 +26,6 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        /** @var User|null $user */
-        $user = $request->user();
-
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -37,15 +33,6 @@ class HandleInertiaRequests extends Middleware
                 'name' => SeoMeta::siteName(),
                 'tagline' => SeoMeta::tagline(),
             ],
-            'auth' => [
-                'user' => $user === null ? null : [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                    'email_verified_at' => $user->email_verified_at?->toISOString(),
-                ],
-            ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'whatsappUrl' => $this->whatsappUrl(),
             'googleTagId' => $this->googleTagId(),
         ];

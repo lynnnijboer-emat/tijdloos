@@ -41,12 +41,6 @@ Route::inertia('werkwijze-zakelijk', 'Pages/ProcessBusiness')->name('pages.proce
 
 Route::inertia('privacy', 'Privacy')->name('privacy');
 
-Route::middleware(['auth'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
-});
-
-require __DIR__.'/settings.php';
-
 Route::any('{legacyPath}', LegacyRedirectController::class)
     ->where('legacyPath', '.*')
     ->fallback()
