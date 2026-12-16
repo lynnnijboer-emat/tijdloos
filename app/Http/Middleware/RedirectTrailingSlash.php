@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -11,6 +12,9 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * The old WordPress site used trailing slashes. The fallback route is skipped,
  * because the legacy redirects resolve those URLs in a single hop.
+ *
+ * The redirect target is a relative path, so the Host or forwarded headers of
+ * the request can never send a visitor to another host.
  */
 class RedirectTrailingSlash
 {
@@ -30,9 +34,9 @@ class RedirectTrailingSlash
             && $request->route()?->isFallback !== true
         ) {
             $queryString = $request->getQueryString();
-            $target = $request->getSchemeAndHttpHost().$request->getBaseUrl().rtrim($pathInfo, '/');
+            $target = $request->getBaseUrl().'/'.trim($pathInfo, '/');
 
-            return redirect()->to($queryString !== null ? $target.'?'.$queryString : $target, 301);
+            return new RedirectResponse($queryString !== null ? $target.'?'.$queryString : $target, 301);
         }
 
         return $next($request);

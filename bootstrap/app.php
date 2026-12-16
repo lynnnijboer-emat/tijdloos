@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
 use Sentry\Laravel\Integration;
@@ -18,7 +19,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        /**
+         * Trusted proxies come from config/trustedproxy.php (TRUSTED_PROXIES), so none are trusted by default.
+         * X-Forwarded-Host is never trusted, and outside local and testing only the APP_URL host (and its
+         * subdomains) is accepted, so a forged host cannot end up in redirects or generated URLs.
+         */
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR
+            | Request::HEADER_X_FORWARDED_PORT
+            | Request::HEADER_X_FORWARDED_PROTO);
+
+        $middleware->trustHosts();
 
         $middleware->encryptCookies(except: ['appearance']);
 
