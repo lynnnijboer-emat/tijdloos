@@ -3,16 +3,19 @@ import { Link } from '@inertiajs/vue3';
 import { CircleCheck } from 'lucide-vue-next';
 import PageHero from '@/components/pages/PageHero.vue';
 import SectionHeading from '@/components/pages/SectionHeading.vue';
+import ProjectCardGrid from '@/components/portfolio/ProjectCardGrid.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { audience as servicesAudience } from '@/routes/services';
+import type { ProjectCard } from '@/types/portfolio';
 import type { ServiceCard, ServiceDetail } from '@/types/services';
 
 defineProps<{
     service: ServiceDetail;
     otherServices: ServiceCard[];
+    serviceProjects: ProjectCard[];
 }>();
 </script>
 
@@ -77,6 +80,13 @@ defineProps<{
                         <Link :href="contact.url()" class="btn btn-primary"> Plan een kennismaking </Link>
                     </div>
                 </aside>
+            </div>
+        </section>
+
+        <section v-if="serviceProjects.length" class="px-6 pb-20 lg:px-8 lg:pb-28">
+            <div class="mx-auto max-w-7xl">
+                <SectionHeading label="Portfolio" heading="Projecten met deze dienst" class="mb-10" />
+                <ProjectCardGrid :projects="serviceProjects" />
             </div>
         </section>
 

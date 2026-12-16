@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use App\Models\Service;
 use App\Services\HtmlSanitizer;
 use App\Services\SeoMeta;
@@ -11,6 +12,8 @@ use Inertia\Response;
 class ServiceShowController extends Controller
 {
     private const int OTHER_SERVICES_LIMIT = 3;
+
+    private const int SERVICE_PROJECTS_LIMIT = 3;
 
     /**
      * Show a single service with a few other services from the same package.
@@ -47,12 +50,32 @@ class ServiceShowController extends Controller
                 'image_srcset' => $service->imageSrcset(),
             ],
             'otherServices' => $otherServices,
+            'serviceProjects' => $this->serviceProjects($service),
         ])->withViewData('seo', new SeoMeta(
             title: $service->title,
             description: SeoMeta::excerpt($description) ?? "{$service->title}: een dienst van Tijdloos Thuis.",
             image: $service->imageUrl(),
             canonical: route('services.show', $service),
         ));
+    }
+
+    /**
+     * The newest published projects this service was part of, for the "Projecten met deze dienst" block.
+     *
+     * @return list<array{title: string, slug: string, location: string|null, cover_image_url: string|null, cover_image_srcset: string, categories: list<array{name: string, slug: string}>}>
+     */
+    private function serviceProjects(Service $service): array
+    {
+        $projects = $service->projects()
+            ->published()
+            ->with('categories:id,name,slug')
+            ->latest('published_at')
+            ->latest('projects.id')
+            ->limit(self::SERVICE_PROJECTS_LIMIT)
+            ->get(array_map(fn (string $column): string => "projects.{$column}", Project::CARD_COLUMNS))
+            ->map(fn (Project $project): array => $project->toCard());
+
+        return array_values($projects->all());
     }
 
     /**
