@@ -250,3 +250,14 @@ test('the meta description of a service is at most 160 characters', function () 
         ->assertHasFormErrors(['seo_description' => 'max'])
         ->assertNotNotified();
 });
+
+test('line breaks and extra spaces in the meta description are collapsed when saving', function () {
+    $service = Service::factory()->create();
+
+    Livewire::test(EditService::class, ['record' => $service->id])
+        ->fillForm(['seo_description' => "  Persoonlijk advies\n\nbij jou   thuis.  "])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($service->fresh()?->seo_description)->toBe('Persoonlijk advies bij jou thuis.');
+});

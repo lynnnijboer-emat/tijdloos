@@ -6,6 +6,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Illuminate\Support\Str;
 
 /**
  * Collapsible "SEO" form section with per-page overrides for the title, meta description and share image.
@@ -38,6 +39,7 @@ class SeoSection
                     ->helperText('Korte samenvatting voor zoekresultaten. Leeg laten om automatisch het begin van de tekst te gebruiken.')
                     ->rows(3)
                     ->maxLength(self::DESCRIPTION_MAX_LENGTH)
+                    ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? Str::squish($state) : null)
                     ->live(debounce: 500)
                     ->hint(fn (?string $state): string => mb_strlen($state ?? '').' / '.self::DESCRIPTION_MAX_LENGTH.' tekens'),
                 FileUpload::make('seo_image')
