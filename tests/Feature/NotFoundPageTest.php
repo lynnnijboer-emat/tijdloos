@@ -43,7 +43,7 @@ test('a json request to an unknown url keeps the plain json 404', function () {
 });
 
 test('an unknown admin url keeps the default 404 instead of the public page', function () {
-    $this->actingAs(User::factory()->create())
+    $this->actingAs(User::factory()->admin()->create())
         ->get('/admin/bestaat-niet')
         ->assertNotFound()
         ->assertHeaderMissing('X-Inertia')
