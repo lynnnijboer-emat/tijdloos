@@ -134,7 +134,7 @@ class ServiceForm
                                     ->rows(4)
                                     ->maxLength(2000),
                             ])
-                            ->itemLabel(fn (array $state): ?string => is_string($state['question'] ?? null) ? $state['question'] : null)
+                            ->itemLabel(fn (mixed $state): ?string => is_array($state) && is_string($state['question'] ?? null) ? $state['question'] : null)
                             ->collapsible()
                             ->addActionLabel('Vraag toevoegen')
                             ->reorderable()

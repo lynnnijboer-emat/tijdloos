@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 /**
  * Example "Veelgestelde vragen" for one service, so the FAQ block and its structured data can be checked
  * locally. The answers are clearly marked as placeholder text, contain no prices, and are only added
- * when the service exists and has no questions yet.
+ * outside production, when the service exists and has no stored questions yet.
  */
 class ServiceFaqExampleSeeder extends Seeder
 {
@@ -21,16 +21,20 @@ class ServiceFaqExampleSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            return;
+        }
+
         $service = Service::query()->where('slug', self::SERVICE_SLUG)->first();
 
-        if ($service === null || $service->filledFaqs() !== []) {
+        if ($service === null || ! in_array($service->faqs, [null, []], true)) {
             return;
         }
 
         $service->update(['faqs' => [
             [
                 'question' => 'Wat kost een interieuradvies?',
-                'answer' => self::EXAMPLE_MARKER.' De kosten hangen af van het soort advies en de grootte van de ruimte. Bekijk de prijs op deze pagina of neem contact op voor een advies op maat.',
+                'answer' => self::EXAMPLE_MARKER.' De kosten hangen af van het soort advies en de grootte van de ruimte. Neem gerust contact op voor een voorstel op maat.',
             ],
             [
                 'question' => 'Hoe lang duurt een adviesgesprek aan huis?',

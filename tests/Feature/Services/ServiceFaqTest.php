@@ -154,3 +154,30 @@ test('the example seeder keeps existing questions', function () {
 
     expect($service->fresh()->faqs)->toBe($service->faqs);
 });
+
+test('the example seeder keeps stored questions even when they are incomplete', function () {
+    $service = Service::factory()->create([
+        'slug' => ServiceFaqExampleSeeder::SERVICE_SLUG,
+        'faqs' => [['question' => 'Concept', 'answer' => '']],
+    ]);
+
+    $this->seed(ServiceFaqExampleSeeder::class);
+
+    expect($service->fresh()->faqs)->toBe([['question' => 'Concept', 'answer' => '']]);
+});
+
+test('the example seeder does nothing in production', function () {
+    $service = Service::factory()->create(['slug' => ServiceFaqExampleSeeder::SERVICE_SLUG]);
+    app()->detectEnvironment(fn (): string => 'production');
+
+    app(ServiceFaqExampleSeeder::class)->run();
+
+    expect($service->fresh()->faqs)->toBeNull();
+});
+
+test('the edit page still opens when a stored question is malformed', function () {
+    $this->actingAs(User::factory()->create());
+    $service = Service::factory()->create(['faqs' => [['question' => 'Goede vraag', 'answer' => 'Antwoord'], ['answer' => 'Zonder vraag']]]);
+
+    Livewire::test(EditService::class, ['record' => $service->id])->assertOk();
+});
