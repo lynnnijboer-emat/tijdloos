@@ -192,3 +192,33 @@ test('no mail is sent and a warning is logged when no recipient is configured', 
 
     expect(ContactSubmission::query()->count())->toBe(1);
 });
+
+test('blank lines in a field cannot break out of the HTML block and inject Markdown', function (string $firstName, string $lastName, string $body) {
+    $mail = new ContactMessageMail(
+        firstName: $firstName,
+        lastName: $lastName,
+        email: 'anna@example.test',
+        body: $body,
+    );
+
+    $mail->assertDontSeeInHtml('<a href="https://evil.example"', false)
+        ->assertDontSeeInHtml('<h1>Kop</h1>', false)
+        ->assertDontSeeInHtml('<strong>vet</strong>', false)
+        ->assertSeeInHtml('[klik](https://evil.example)', false);
+})->with([
+    'voornaam' => ["Anna\n\n[klik](https://evil.example)\n\n# Kop\n\n**vet**", 'de Vries', 'Hallo'],
+    'achternaam' => ['Anna', "de Vries\r\n\r\n[klik](https://evil.example)\r\n\r\n# Kop\r\n\r\n**vet**", 'Hallo'],
+    'bericht' => ['Anna', 'de Vries', "Hallo\n\n[klik](https://evil.example)\n\n# Kop\n\n**vet**"],
+    'bericht met witruimte' => ['Anna', 'de Vries', "Hallo\n \t\n[klik](https://evil.example)\r\r# Kop\n\n**vet**"],
+]);
+
+test('names may not contain line breaks', function (string $field, string $message) {
+    $this->post(route('contact.store'), [...validContactMessage(), $field => "Anna\n\n[klik](https://evil.example)"])
+        ->assertSessionHasErrors([$field => $message]);
+
+    Mail::assertNothingQueued();
+    expect(ContactSubmission::query()->count())->toBe(0);
+})->with([
+    'voornaam' => ['first_name', 'Voornaam mag geen regeleinden bevatten.'],
+    'achternaam' => ['last_name', 'Achternaam mag geen regeleinden bevatten.'],
+]);
