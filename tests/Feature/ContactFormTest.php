@@ -93,7 +93,7 @@ test('the mail contains every field of the submission', function () {
     $mail->assertSeeInHtml('Anna')
         ->assertSeeInHtml('de Vries')
         ->assertSeeInHtml('anna@example.test')
-        ->assertSeeInHtml('Eerste regel<br>', false)
+        ->assertSeeInHtml('Eerste regel<br>[klik hier]', false)
         ->assertSeeInHtml('[klik hier](https://example.test)', false)
         ->assertDontSeeInHtml('<script>', false)
         ->assertDontSeeInHtml('<a href="https://example.test"', false)
@@ -222,3 +222,17 @@ test('names may not contain line breaks', function (string $field, string $messa
     'voornaam' => ['first_name', 'Voornaam mag geen regeleinden bevatten.'],
     'achternaam' => ['last_name', 'Achternaam mag geen regeleinden bevatten.'],
 ]);
+
+test('the plain-text part keeps every field and the line breaks of the message', function () {
+    $mail = new ContactMessageMail(
+        firstName: 'Anna',
+        lastName: 'de Vries & Zn',
+        email: 'anna@example.test',
+        body: "Regel 1\nRegel 2 <b>",
+    );
+
+    $mail->assertSeeInText("Voornaam: Anna\nAchternaam: de Vries & Zn\nE-mail: anna@example.test")
+        ->assertSeeInText("Bericht:\nRegel 1\nRegel 2 <b>")
+        ->assertSeeInText('Beantwoord deze e-mail om Anna de Vries & Zn direct te antwoorden.')
+        ->assertDontSeeInText('<br>');
+});
