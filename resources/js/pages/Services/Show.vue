@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import { CircleCheck } from 'lucide-vue-next';
 import PageHero from '@/components/pages/PageHero.vue';
 import SectionHeading from '@/components/pages/SectionHeading.vue';
+import ProjectCardGrid from '@/components/portfolio/ProjectCardGrid.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import ServiceFaq from '@/components/services/ServiceFaq.vue';
@@ -10,11 +11,13 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import { revealStagger } from '@/lib/reveal';
 import { contact } from '@/routes';
 import { audience as servicesAudience } from '@/routes/services';
+import type { ProjectCard } from '@/types/portfolio';
 import type { ServiceCard, ServiceDetail } from '@/types/services';
 
 defineProps<{
     service: ServiceDetail;
     otherServices: ServiceCard[];
+    serviceProjects: ProjectCard[];
 }>();
 
 /** Columns for a full-width list of cards: three when the items fill whole rows of three, else two. */
@@ -91,6 +94,13 @@ const richTextClass = 'space-y-4 leading-relaxed text-ink-soft [&_a]:text-brand 
                         </li>
                     </ul>
                 </div>
+            </div>
+        </section>
+
+        <section v-if="serviceProjects.length" class="border-t border-stone px-6 py-20 lg:px-8 lg:py-28">
+            <div class="mx-auto max-w-7xl">
+                <SectionHeading label="Portfolio" heading="Projecten met deze dienst" class="mb-10" />
+                <ProjectCardGrid :projects="serviceProjects" />
             </div>
         </section>
 

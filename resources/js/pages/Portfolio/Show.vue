@@ -4,12 +4,17 @@ import { ArrowLeft } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ImageLightbox from '@/components/ImageLightbox.vue';
 import type { LightboxImage } from '@/components/ImageLightbox.vue';
+import SectionHeading from '@/components/pages/SectionHeading.vue';
 import BeforeAfterSlider from '@/components/portfolio/BeforeAfterSlider.vue';
 import type { ProjectComparison } from '@/components/portfolio/BeforeAfterSlider.vue';
+import ProjectCardGrid from '@/components/portfolio/ProjectCardGrid.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
+import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
 import { index as portfolioIndex } from '@/routes/portfolio';
+import type { ProjectCard } from '@/types/portfolio';
+import type { ServiceCard } from '@/types/services';
 
 defineProps<{
     project: {
@@ -23,6 +28,8 @@ defineProps<{
         images: LightboxImage[];
         comparisons: ProjectComparison[];
     };
+    projectServices: ServiceCard[];
+    relatedProjects: ProjectCard[];
 }>();
 
 const activeImageIndex = ref<number | null>(null);
@@ -80,6 +87,20 @@ const activeImageIndex = ref<number | null>(null);
                 </section>
             </div>
         </article>
+
+        <section v-if="projectServices.length > 0" class="px-6 pb-20 lg:px-8 lg:pb-28">
+            <div class="mx-auto max-w-7xl">
+                <SectionHeading label="Diensten" heading="Diensten in dit project" class="mb-10" />
+                <ServiceCardGrid :services="projectServices" />
+            </div>
+        </section>
+
+        <section v-if="relatedProjects.length > 0" class="bg-sand px-6 py-20 lg:px-8 lg:py-28">
+            <div class="mx-auto max-w-7xl">
+                <SectionHeading label="Meer projecten" heading="Bekijk ook deze projecten" class="mb-10" />
+                <ProjectCardGrid :projects="relatedProjects" />
+            </div>
+        </section>
 
         <ImageLightbox v-model:index="activeImageIndex" :images="project.images" :label="`Fotogalerij ${project.title}`" />
     </PublicLayout>

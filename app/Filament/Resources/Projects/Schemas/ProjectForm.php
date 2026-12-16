@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Projects\Schemas;
 
 use App\Filament\Schemas\SeoSection;
+use App\Models\Service;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -14,6 +15,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 class ProjectForm
@@ -90,6 +92,17 @@ class ProjectForm
                                     ->alphaDash()
                                     ->unique('categories', 'slug'),
                             ]),
+                        Select::make('services')
+                            ->label('Diensten')
+                            ->helperText('De diensten die bij dit project horen. Het project verschijnt dan op de pagina van die dienst.')
+                            ->relationship('services', 'title', function (Builder $query): void {
+                                /** @var Builder<Service> $query */
+                                $query->ordered();
+                            })
+                            ->getOptionLabelFromRecordUsing(fn (Service $record): string => "{$record->title} ({$record->audience->label()})")
+                            ->multiple()
+                            ->preload()
+                            ->searchable(),
                         FileUpload::make('cover_image_path')
                             ->label('Omslagfoto')
                             ->image()
