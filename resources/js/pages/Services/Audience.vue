@@ -11,8 +11,8 @@ defineProps<{
 </script>
 
 <template>
-    <PublicLayout :title="`Pakket ${audience.label}`">
-        <PageHero label="Pakket" :title="audience.label" />
+    <PublicLayout :title="`Diensten ${audience.label}`">
+        <PageHero label="Diensten" :title="audience.label" />
 
         <section class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
             <ServiceCardGrid :services="services" heading-level="h2" />

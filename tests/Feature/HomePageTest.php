@@ -173,7 +173,24 @@ test('the homepage hero plays the Vimeo video in the background, muted and witho
 
     expect($home)
         ->toContain('https://player.vimeo.com/video/1069875240?h=7136761ce3&background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1')
-        ->toContain('<iframe :src="heroVideoUrl"')
+        ->toContain('<iframe v-if="!isHeroVideoPaused" :src="heroVideoUrl"')
         ->toContain('motion-reduce:hidden')
         ->toContain('src="/images/home/hero.jpg"');
+});
+
+test('the homepage hero video can be paused and played again with an accessible button', function () {
+    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+
+    expect($home)
+        ->toContain('const isHeroVideoPaused = ref(false);')
+        ->toContain('@click="isHeroVideoPaused = !isHeroVideoPaused"')
+        ->toContain(":aria-label=\"isHeroVideoPaused ? 'Video afspelen' : 'Video pauzeren'\"")
+        ->toContain('focus-visible:ring-2 focus-visible:ring-white')
+        ->toContain('<button type="button" class="pointer-events-auto');
+});
+
+test('the homepage contact call-to-action does not repeat the intro text', function () {
+    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+
+    expect(substr_count($home, 'Met een combinatie van creativiteit en functionaliteit'))->toBe(1);
 });

@@ -29,7 +29,7 @@ const steps: ProcessStep[] = [
 <template>
     <PublicLayout title="Werkwijze particulier">
         <PageHero label="Particulier" title="Mijn werkwijze">
-            <p>Wanneer je kiest voor een totaaladvies, wordt het plan uitgewerkt in verschillende fases. Deze fases worden hieronder stap voor stap toegelicht. Wil je liever alleen bepaalde onderdelen van een totaaladvies afnemen? Dat kan natuurlijk ook!</p>
+            <p>Kies je voor een totaaladvies voor je woning? Dan werken we jouw plan samen uit in een paar overzichtelijke fases, van het eerste gesprek tot de uitvoering. Hieronder lees je per stap wat je kunt verwachten. Wil je liever alleen bepaalde onderdelen afnemen? Dat kan natuurlijk ook!</p>
             <p>
                 Voor het basisadvies geldt een andere aanpak, die je kunt terugvinden op de
                 <Link :href="servicesIndex.url()" class="text-brand underline underline-offset-4 hover:text-brand-dark">dienstenpagina</Link>.

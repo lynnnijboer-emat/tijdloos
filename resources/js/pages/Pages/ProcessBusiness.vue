@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import PageHero from '@/components/pages/PageHero.vue';
 import ProcessSteps from '@/components/pages/ProcessSteps.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import { index as servicesIndex } from '@/routes/services';
+import { audience as servicesAudience } from '@/routes/services';
 import type { ProcessStep } from '@/types/pages';
 
 const steps: ProcessStep[] = [
@@ -33,10 +33,10 @@ const steps: ProcessStep[] = [
 <template>
     <PublicLayout title="Werkwijze zakelijk">
         <PageHero label="Zakelijk" title="Mijn werkwijze">
-            <p>Wanneer je kiest voor een totaaladvies, wordt het plan uitgewerkt in verschillende fases. Deze fases worden hieronder stap voor stap toegelicht. Wil je liever alleen bepaalde onderdelen van een totaaladvies afnemen? Dat kan natuurlijk ook!</p>
+            <p>Voor een kantoor, winkel, praktijk of horecazaak werk ik het interieur uit in vaste fases: van de intake over wensen, budget en uitstraling tot een definitief ontwerp met maatwerkmeubilair. Zo weet je bij elke stap waar je aan toe bent. Heb je alleen hulp nodig bij een deel van het traject? Ook dat kan.</p>
             <p>
-                Voor het basisadvies geldt een andere aanpak, die je kunt terugvinden op de
-                <Link :href="servicesIndex.url()" class="text-brand underline underline-offset-4 hover:text-brand-dark">dienstenpagina</Link>.
+                Benieuwd wat ik voor jouw bedrijf kan doen? Bekijk mijn
+                <Link :href="servicesAudience.url('zakelijk')" class="text-brand underline underline-offset-4 hover:text-brand-dark">diensten</Link>.
             </p>
         </PageHero>
 

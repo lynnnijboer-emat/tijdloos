@@ -30,12 +30,12 @@ const kitchen: PageImage = {
         </PageHero>
 
         <ImageTextSection label="Voor jou" heading="Een interieur dat écht bij je past" :image="styling">
-            <p>Sta je op het punt om te verhuizen, net klaar met (ver)bouwen, of mis je gewoon dat beetje extra sfeer in huis? Ik help je met direct toepasbare tips, een compleet 3D-ontwerp of een meubel- en accessoiresplan — helemaal afgestemd op jouw woning en jouw gezin.</p>
+            <p>Of het nu om één ruimte gaat of om je hele huis: ik help je met direct toepasbare tips, een compleet 3D-ontwerp of een meubel- en accessoiresplan — helemaal afgestemd op jouw woning en jouw gezin.</p>
             <p>
                 Benieuwd hoe dit proces eruitziet? Bekijk mijn
                 <Link :href="processIndividuals.url()" class="text-brand underline underline-offset-4 hover:text-brand-dark">werkwijze</Link>
                 of ontdek mijn
-                <Link :href="servicesAudience.url('particulier')" class="text-brand underline underline-offset-4 hover:text-brand-dark">pakketten</Link>.
+                <Link :href="servicesAudience.url('particulier')" class="text-brand underline underline-offset-4 hover:text-brand-dark">diensten</Link>.
             </p>
         </ImageTextSection>
 

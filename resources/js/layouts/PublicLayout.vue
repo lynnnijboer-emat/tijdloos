@@ -13,7 +13,7 @@ import { contact, home, magazine, partners, privacy } from '@/routes';
 import { about, business, individuals } from '@/routes/pages';
 import { business as processBusiness, individuals as processIndividuals } from '@/routes/pages/process';
 import { index as portfolioIndex } from '@/routes/portfolio';
-import { audience as servicesAudience } from '@/routes/services';
+import { audience as servicesAudience, index as servicesIndex } from '@/routes/services';
 
 type PublicNavLink = {
     title: string;
@@ -46,7 +46,7 @@ const navigation: PublicNavItem[] = [
         children: [
             { title: 'Werkwijze', href: processIndividuals() },
             {
-                title: 'Pakketten',
+                title: 'Diensten',
                 href: servicesAudience({ audience: 'particulier' }),
             },
         ],
@@ -57,7 +57,7 @@ const navigation: PublicNavItem[] = [
         children: [
             { title: 'Werkwijze', href: processBusiness() },
             {
-                title: 'Pakketten',
+                title: 'Diensten',
                 href: servicesAudience({ audience: 'zakelijk' }),
             },
         ],
@@ -68,6 +68,7 @@ const navigation: PublicNavItem[] = [
 const footerLinks: PublicNavLink[] = [
     { title: 'Home', href: home() },
     { title: 'Portfolio', href: portfolioIndex() },
+    { title: 'Diensten', href: servicesIndex() },
     { title: 'Over mij', href: about() },
     { title: 'Particulier', href: individuals() },
     { title: 'Zakelijk', href: business() },

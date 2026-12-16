@@ -41,3 +41,30 @@ test('every photo used on the static pages exists in the public folder', functio
 
     $images->each(fn (string $image) => expect(public_path($image))->toBeFile());
 });
+
+/**
+ * The text of the first <p> inside the PageHero of a page source.
+ */
+function pageHeroIntro(string $source): string
+{
+    preg_match('#<PageHero[^>]*>\s*<p>(.*?)</p>#s', $source, $matches);
+
+    return $matches[1] ?? '';
+}
+
+test('the particulier hero and first section do not open with the same sentence', function () {
+    $source = file_get_contents(resource_path('js/pages/Pages/Individuals.vue'));
+
+    expect(substr_count($source, 'Sta je op het punt om te verhuizen'))->toBe(1);
+});
+
+test('the process pages each have their own intro', function () {
+    $individuals = pageHeroIntro(file_get_contents(resource_path('js/pages/Pages/ProcessIndividuals.vue')));
+    $business = pageHeroIntro(file_get_contents(resource_path('js/pages/Pages/ProcessBusiness.vue')));
+
+    expect($individuals)->not->toBe('')
+        ->and($business)->not->toBe('')
+        ->and($individuals)->not->toBe($business)
+        ->and($individuals)->toContain('woning')
+        ->and($business)->toContain('kantoor');
+});

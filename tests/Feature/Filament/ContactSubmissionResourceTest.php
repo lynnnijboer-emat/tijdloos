@@ -56,11 +56,11 @@ test('submission times are shown in Dutch time', function () {
     ]);
 
     Livewire::test(ListContactSubmissions::class)
-        ->assertSee('1 Jul 2026, 14:05');
+        ->assertSee('1 jul. 2026, 14:05');
 
     Livewire::test(ViewContactSubmission::class, ['record' => $submission->id])
-        ->assertSee('1 Jul 2026, 14:05')
-        ->assertSee('2 Jul 2026, 10:30');
+        ->assertSee('1 jul. 2026, 14:05')
+        ->assertSee('2 jul. 2026, 10:30');
 });
 
 test('submissions can be filtered by read status', function () {

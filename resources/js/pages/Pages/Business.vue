@@ -35,7 +35,7 @@ const officeDetail: PageImage = {
                 Benieuwd hoe dit proces eruitziet? Bekijk mijn
                 <Link :href="processBusiness.url()" class="text-brand underline underline-offset-4 hover:text-brand-dark">werkwijze</Link>
                 of ontdek mijn
-                <Link :href="servicesAudience.url('zakelijk')" class="text-brand underline underline-offset-4 hover:text-brand-dark">pakketten</Link>.
+                <Link :href="servicesAudience.url('zakelijk')" class="text-brand underline underline-offset-4 hover:text-brand-dark">diensten</Link>.
             </p>
         </ImageTextSection>
 

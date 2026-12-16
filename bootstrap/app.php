@@ -7,6 +7,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -35,4 +37,20 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         Integration::handles($exceptions);
+
+        /**
+         * Unknown URLs on the public site get the Dutch 404 page in the public layout instead of Laravel's
+         * default error page. JSON requests and the Filament admin panel keep their own 404 response.
+         */
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response): ?ExceptionResponse {
+            $request = $response->request;
+
+            if ($response->statusCode() !== 404 || $request->expectsJson() || $request->is('admin', 'admin/*', 'livewire*')) {
+                return null;
+            }
+
+            return $response
+                ->render('Errors/NotFound', ['title' => 'Pagina niet gevonden'])
+                ->withSharedData();
+        });
     })->create();

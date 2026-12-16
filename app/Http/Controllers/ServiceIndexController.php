@@ -37,7 +37,7 @@ class ServiceIndexController extends Controller
             'packages' => $packages,
         ])->withViewData('seo', new SeoMeta(
             title: 'Diensten',
-            description: 'Alle diensten van Tijdloos Thuis voor particulieren en bedrijven: interieuradvies, ontwerp en styling, overzichtelijk per pakket.',
+            description: 'Alle diensten van Tijdloos Thuis voor particulieren en bedrijven: interieuradvies, ontwerp en styling, overzichtelijk per doelgroep.',
             canonical: route('services.index'),
         ));
     }

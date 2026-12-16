@@ -21,6 +21,6 @@ withDefaults(
                 <ServiceCardItem :service="service" :heading-level="headingLevel" />
             </div>
         </div>
-        <p v-else class="text-ink-soft">Er zijn nog geen diensten in dit pakket.</p>
+        <p v-else class="text-ink-soft">Er zijn hier nog geen diensten.</p>
     </div>
 </template>
