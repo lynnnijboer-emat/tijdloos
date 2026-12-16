@@ -71,12 +71,30 @@ test('the grant admin command gives an existing user panel access', function () 
 });
 
 test('the grant admin command can revoke panel access', function () {
+    User::factory()->admin()->create();
     $user = User::factory()->admin()->create();
 
     $this->artisan('user:grant-admin', ['email' => $user->email, '--revoke' => true])
         ->assertSuccessful();
 
     expect($user->fresh()?->is_admin)->toBeFalse();
+});
+
+test('the grant admin command refuses to revoke the last admin', function () {
+    $user = User::factory()->admin()->create();
+
+    $this->artisan('user:grant-admin', ['email' => $user->email, '--revoke' => true])
+        ->expectsOutputToContain('is de laatste beheerder')
+        ->assertFailed();
+
+    expect($user->fresh()?->is_admin)->toBeTrue();
+});
+
+test('a user whose is_admin attribute is not loaded is denied panel access', function () {
+    $user = User::factory()->admin()->create();
+    $partialUser = User::query()->select(['id', 'email'])->findOrFail($user->id);
+
+    expect($partialUser->canAccessPanel(Filament::getPanel('admin')))->toBeFalse();
 });
 
 test('the grant admin command fails for an unknown email address', function () {

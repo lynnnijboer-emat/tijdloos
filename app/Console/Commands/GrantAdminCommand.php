@@ -31,6 +31,12 @@ class GrantAdminCommand extends Command
 
         $isAdmin = ! $this->option('revoke');
 
+        if (! $isAdmin && $user->is_admin && ! User::query()->where('is_admin', true)->whereKeyNot($user->getKey())->exists()) {
+            $this->error("{$user->email} is de laatste beheerder; ken eerst iemand anders beheerrechten toe.");
+
+            return self::FAILURE;
+        }
+
         $user->forceFill(['is_admin' => $isAdmin])->save();
 
         $this->info($isAdmin
