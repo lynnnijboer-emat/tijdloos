@@ -93,7 +93,7 @@ test('the mail contains every field of the submission', function () {
     $mail->assertSeeInHtml('Anna')
         ->assertSeeInHtml('de Vries')
         ->assertSeeInHtml('anna@example.test')
-        ->assertSeeInHtml('Eerste regel<br>', false)
+        ->assertSeeInHtml('Eerste regel<br>[klik hier]', false)
         ->assertSeeInHtml('[klik hier](https://example.test)', false)
         ->assertDontSeeInHtml('<script>', false)
         ->assertDontSeeInHtml('<a href="https://example.test"', false)
@@ -191,4 +191,50 @@ test('no mail is sent and a warning is logged when no recipient is configured', 
         ->with('Contact form submission not mailed: CONTACT_MAIL_TO is not configured.');
 
     expect(ContactSubmission::query()->count())->toBe(1);
+});
+
+test('blank lines in a field cannot break out of the HTML block and inject Markdown', function (string $firstName, string $lastName, string $body) {
+    $mail = new ContactMessageMail(
+        firstName: $firstName,
+        lastName: $lastName,
+        email: 'anna@example.test',
+        body: $body,
+    );
+
+    $mail->assertDontSeeInHtml('<a href="https://evil.example"', false)
+        ->assertDontSeeInHtml('<h1>Kop</h1>', false)
+        ->assertDontSeeInHtml('<strong>vet</strong>', false)
+        ->assertSeeInHtml('[klik](https://evil.example)', false);
+
+    expect($mail->render())->not->toMatch('/<br\s*\/?>[\r\n]/');
+})->with([
+    'voornaam' => ["Anna\n\n[klik](https://evil.example)\n\n# Kop\n\n**vet**", 'de Vries', 'Hallo'],
+    'achternaam' => ['Anna', "de Vries\r\n\r\n[klik](https://evil.example)\r\n\r\n# Kop\r\n\r\n**vet**", 'Hallo'],
+    'bericht' => ['Anna', 'de Vries', "Hallo\n\n[klik](https://evil.example)\n\n# Kop\n\n**vet**"],
+    'bericht met witruimte' => ['Anna', 'de Vries', "Hallo\n \t\n[klik](https://evil.example)\r\r# Kop\n\n**vet**"],
+]);
+
+test('names may not contain line breaks', function (string $field, string $message) {
+    $this->post(route('contact.store'), [...validContactMessage(), $field => "Anna\n\n[klik](https://evil.example)"])
+        ->assertSessionHasErrors([$field => $message]);
+
+    Mail::assertNothingQueued();
+    expect(ContactSubmission::query()->count())->toBe(0);
+})->with([
+    'voornaam' => ['first_name', 'Voornaam mag geen regeleinden bevatten.'],
+    'achternaam' => ['last_name', 'Achternaam mag geen regeleinden bevatten.'],
+]);
+
+test('the plain-text part keeps every field and the line breaks of the message', function () {
+    $mail = new ContactMessageMail(
+        firstName: 'Anna',
+        lastName: 'de Vries & Zn',
+        email: 'anna@example.test',
+        body: "Regel 1\nRegel 2 <b>",
+    );
+
+    $mail->assertSeeInText("Voornaam: Anna\nAchternaam: de Vries & Zn\nE-mail: anna@example.test")
+        ->assertSeeInText("Bericht:\nRegel 1\nRegel 2 <b>")
+        ->assertSeeInText('Beantwoord deze e-mail om Anna de Vries & Zn direct te antwoorden.')
+        ->assertDontSeeInText('<br>');
 });

@@ -28,8 +28,8 @@ class ContactMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'first_name' => ['required', 'string', 'max:100'],
-            'last_name' => ['required', 'string', 'max:100'],
+            'first_name' => ['required', 'string', 'max:100', 'not_regex:/[\r\n]/'],
+            'last_name' => ['required', 'string', 'max:100', 'not_regex:/[\r\n]/'],
             'email' => ['required', 'string', 'email', 'max:255'],
             'message' => ['required', 'string', 'max:5000'],
         ];
@@ -46,6 +46,7 @@ class ContactMessageRequest extends FormRequest
             'required' => 'Vul je :attribute in.',
             'string' => ':Attribute is ongeldig.',
             'max' => ':Attribute mag maximaal :max tekens bevatten.',
+            'not_regex' => ':Attribute mag geen regeleinden bevatten.',
             'email.email' => 'Vul een geldig e-mailadres in.',
             'message.required' => 'Vul een bericht in.',
         ];
