@@ -60,8 +60,11 @@ class SitemapController extends Controller
                 route('services.show', $service),
                 $service->updated_at,
             )),
-            ...Region::query()->published()->orderBy('name')->get(['id', 'slug', 'updated_at'])->map(
-                fn (Region $region): array => $this->entry(route('regions.show', $region), $region->updated_at),
+            ...Region::query()->published()->orderBy('name')->get(['id', 'name', 'slug', 'updated_at'])->map(
+                fn (Region $region): array => $this->entry(route('regions.show', $region), $this->mostRecent([
+                    $region->updated_at,
+                    $this->latest($region->matchingProjects()->get(['id', 'updated_at'])),
+                ])),
             ),
             ...collect(self::STATIC_PAGE_ROUTES)
                 ->filter(fn (string $routeName): bool => Route::has($routeName))

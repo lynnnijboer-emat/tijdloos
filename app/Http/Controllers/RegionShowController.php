@@ -31,6 +31,7 @@ class RegionShowController extends Controller
             ->get();
 
         $intro = $sanitizer->sanitize($region->intro);
+        $introExcerpt = SeoMeta::excerpt($intro);
         $heading = $region->heading();
         $title = filled($region->seo_title) ? $region->seo_title : $heading;
         $coverImagePath = $projects->first(fn (Project $project): bool => $project->cover_image_path !== null)?->cover_image_path;
@@ -40,7 +41,7 @@ class RegionShowController extends Controller
                 'name' => $region->name,
                 'title' => $title,
                 'heading' => $heading,
-                'intro' => $intro,
+                'intro' => $introExcerpt === null ? '' : $intro,
             ],
             'projects' => $projects->map(fn (Project $project): array => [
                 'id' => $project->id,
@@ -63,7 +64,7 @@ class RegionShowController extends Controller
             title: $title,
             description: filled($region->seo_description)
                 ? $region->seo_description
-                : SeoMeta::excerpt($intro) ?? "{$heading}: interieurontwerp en styling door Tijdloos Thuis.",
+                : $introExcerpt ?? "{$heading}: interieurontwerp en styling door Tijdloos Thuis.",
             image: $coverImagePath !== null ? Storage::disk('public')->url($coverImagePath) : null,
             canonical: route('regions.show', $region),
         ));

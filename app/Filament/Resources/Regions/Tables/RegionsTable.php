@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Regions\Tables;
 
+use App\Models\Region;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -23,6 +24,10 @@ class RegionsTable
                 TextColumn::make('slug')
                     ->label('Slug')
                     ->searchable(),
+                TextColumn::make('matching_projects_count')
+                    ->label('Projecten')
+                    ->tooltip('Gepubliceerde projecten met precies deze plaats.')
+                    ->state(fn (Region $record): int => $record->matchingProjects()->count()),
                 IconColumn::make('is_published')
                     ->label('Gepubliceerd')
                     ->boolean()

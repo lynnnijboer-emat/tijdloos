@@ -28,6 +28,7 @@ class RegionForm
                             ->helperText('De pagina krijgt de kop "Interieurontwerp in …". Gepubliceerde projecten met precies deze plaats verschijnen automatisch op de pagina.')
                             ->required()
                             ->maxLength(255)
+                            ->unique(ignoreRecord: true)
                             ->live(onBlur: true)
                             ->afterStateUpdated(function (Get $get, Set $set, ?string $state, string $operation): void {
                                 if ($operation === 'create' || blank($get('slug'))) {

@@ -97,3 +97,11 @@ test('an unpublished region returns 404', function () {
 test('an unknown region returns 404', function () {
     $this->get('/interieurontwerp/bestaat-niet')->assertNotFound();
 });
+
+test('an intro without text is passed as empty so no empty section renders', function () {
+    $region = Region::factory()->create(['intro' => '<p></p>']);
+
+    $this->get(route('regions.show', $region))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('region.intro', ''));
+});

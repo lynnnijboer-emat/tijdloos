@@ -3,6 +3,7 @@
 use App\Filament\Resources\Regions\Pages\CreateRegion;
 use App\Filament\Resources\Regions\Pages\EditRegion;
 use App\Filament\Resources\Regions\Pages\ListRegions;
+use App\Models\Project;
 use App\Models\Region;
 use App\Models\User;
 use Database\Seeders\RegionSeeder;
@@ -52,17 +53,31 @@ test('a region can be created with a generated slug', function () {
 });
 
 test('creating a region validates the name, slug and seo description', function () {
-    Region::factory()->create(['slug' => 'oldenzaal']);
+    Region::factory()->create(['name' => 'Oldenzaal', 'slug' => 'oldenzaal']);
 
     Livewire::test(CreateRegion::class)
         ->fillForm([
-            'name' => null,
+            'name' => 'Oldenzaal',
             'slug' => 'oldenzaal',
             'seo_description' => str_repeat('a', 156),
         ])
         ->call('create')
-        ->assertHasFormErrors(['name' => 'required', 'slug' => 'unique', 'seo_description' => 'max'])
+        ->assertHasFormErrors(['name' => 'unique', 'slug' => 'unique', 'seo_description' => 'max'])
         ->assertNotNotified();
+
+    Livewire::test(CreateRegion::class)
+        ->fillForm(['name' => null])
+        ->call('create')
+        ->assertHasFormErrors(['name' => 'required']);
+});
+
+test('the regions table shows how many published projects match the place', function () {
+    $region = Region::factory()->create(['name' => 'Oldenzaal']);
+    Project::factory()->count(2)->create(['location' => 'Oldenzaal']);
+    Project::factory()->create(['location' => 'Oldenzaal', 'published_at' => null]);
+
+    Livewire::test(ListRegions::class)
+        ->assertTableColumnStateSet('matching_projects_count', 2, $region);
 });
 
 test('a region can be edited and published without changing its slug', function () {
