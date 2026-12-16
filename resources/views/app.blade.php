@@ -71,7 +71,8 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
 
         @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
-        @inertiaHead
+        {{-- Like @inertiaHead, but without the SSR title: the title above stays the only one. --}}
+        {!! \App\Services\SsrHead::withoutTitle($page) !!}
     </head>
     <body class="font-sans antialiased">
         @inertia
