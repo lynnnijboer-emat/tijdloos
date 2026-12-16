@@ -67,7 +67,7 @@ function formatReviewDate(date: string): string {
                     class="absolute inset-0 -z-10 size-full object-cover"
                 />
             </picture>
-            <!-- Background video like the live site; the photo shows while it loads and for visitors who prefer reduced motion. -->
+            <!-- Background video like the live site, on md screens and up only (see useDeferredBackgroundVideo); the photo shows until it loads. -->
             <div class="[container-type:size] pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden" aria-hidden="true">
                 <iframe
                     v-if="shouldLoadHeroVideo && !isHeroVideoPaused"

@@ -14,7 +14,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  */
 function homeVueSourceWithCollapsedWhitespace(): string
 {
-    return preg_replace('/\s+/', ' ', file_get_contents(resource_path('js/pages/Home.vue')));
+    return (string) preg_replace('/\s+/', ' ', (string) file_get_contents(resource_path('js/pages/Home.vue')));
 }
 
 test('the homepage renders the home component', function () {
