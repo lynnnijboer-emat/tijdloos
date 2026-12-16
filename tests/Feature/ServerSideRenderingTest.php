@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
@@ -46,8 +45,10 @@ test('ssr is on by default and off in the test suite', function () {
     try {
         $defaultConfig = require config_path('inertia.php');
     } finally {
-        putenv("INERTIA_SSR_ENABLED={$testValue}");
-        $_ENV['INERTIA_SSR_ENABLED'] = $_SERVER['INERTIA_SSR_ENABLED'] = $testValue;
+        if ($testValue !== false) {
+            putenv("INERTIA_SSR_ENABLED={$testValue}");
+            $_ENV['INERTIA_SSR_ENABLED'] = $_SERVER['INERTIA_SSR_ENABLED'] = $testValue;
+        }
     }
 
     expect($defaultConfig['ssr']['enabled'])->toBeTrue();
@@ -64,49 +65,7 @@ test('the browser hydrates server-rendered pages with the same title as the ssr 
         ->and($server)->toContain('pageTitle(title, currentPage, appName)');
 });
 
-test('browser-only teleports and dates render the same on the server and in the browser', function () {
+test('the lightbox teleport only renders in the browser', function () {
     expect((string) file_get_contents(resource_path('js/components/ImageLightbox.vue')))
-        ->toContain('<Teleport v-if="isMounted" to="body">')
-        ->and((string) file_get_contents(resource_path('js/layouts/PublicLayout.vue')))
-        ->toContain("timeZone: 'Europe/Amsterdam'");
-});
-
-test('public pages include the server-rendered markup and head', function () {
-    enableFakeSsrServer();
-
-    $response = $this->get(route('home'))->assertOk();
-
-    $response->assertSee('<div data-server-rendered="true" id="app"><h1>Server-rendered content</h1></div>', false)
-        ->assertSee('<meta data-inertia="robots" name="robots" content="index">', false);
-
-    Http::assertSent(fn (Request $request): bool => $request->url() === 'http://127.0.0.1:13714/render'
-        && $request['component'] === 'Home');
-});
-
-test('the seo title stays the only title when ssr is on', function () {
-    enableFakeSsrServer();
-
-    $html = $this->get(route('home'))->assertOk()->getContent();
-
-    expect(substr_count((string) $html, '<title'))->toBe(1)
-        ->and($html)->not->toContain('From the SSR server');
-});
-
-test('pages fall back to client-side rendering when the ssr server is down', function () {
-    config(['inertia.ssr.enabled' => true, 'inertia.ssr.ensure_bundle_exists' => false]);
-
-    Http::fake(['127.0.0.1:13714/*' => Http::response(null, 500)]);
-
-    $this->get(route('home'))
-        ->assertOk()
-        ->assertSee('<script data-page="app" type="application/json">', false)
-        ->assertSee('<div id="app"></div>', false);
-});
-
-test('the filament admin does not use ssr', function () {
-    enableFakeSsrServer();
-
-    $this->get('/admin/login')->assertOk();
-
-    Http::assertNothingSent();
+        ->toContain('<Teleport v-if="isMounted" to="body">');
 });

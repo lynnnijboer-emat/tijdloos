@@ -98,8 +98,7 @@ const socials = [
 
 const contactEmail = 'info@tijdloosthuis.nl';
 const contactPhone = { label: '06 29 511 410', href: 'tel:0629511410' };
-/** In Dutch time on both the SSR server (UTC) and the browser, so hydration matches around New Year. */
-const currentYear = new Intl.DateTimeFormat('nl-NL', { year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date());
+const currentYear = new Date().getFullYear();
 
 const page = usePage();
 const { openSettings: openCookieSettings } = useCookieConsent();
