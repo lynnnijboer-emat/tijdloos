@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\ProjectComparison;
 use App\Models\ProjectImage;
 use App\Services\HtmlSanitizer;
 use App\Services\ImageVariants;
@@ -14,13 +15,13 @@ use Inertia\Response;
 class ProjectShowController extends Controller
 {
     /**
-     * Show a published portfolio project with its photo gallery.
+     * Show a published portfolio project with its before/after sliders and photo gallery.
      */
     public function __invoke(Project $project, HtmlSanitizer $sanitizer, ImageVariants $imageVariants): Response
     {
         abort_if($project->published_at === null || $project->published_at->isFuture(), 404);
 
-        $project->load('images');
+        $project->load(['images', 'comparisons']);
 
         $disk = Storage::disk('public');
         $content = $sanitizer->sanitize($project->content);
@@ -38,6 +39,18 @@ class ProjectShowController extends Controller
                     'url' => $disk->url($image->path),
                     'srcset' => $imageVariants->srcset($image->path),
                     'alt' => $image->alt ?? '',
+                ])->values()->all(),
+                'comparisons' => $project->comparisons->map(fn (ProjectComparison $comparison): array => [
+                    'id' => $comparison->id,
+                    'caption' => $comparison->caption,
+                    'before' => [
+                        'url' => $disk->url($comparison->before_path),
+                        'srcset' => $imageVariants->srcset($comparison->before_path),
+                    ],
+                    'after' => [
+                        'url' => $disk->url($comparison->after_path),
+                        'srcset' => $imageVariants->srcset($comparison->after_path),
+                    ],
                 ])->values()->all(),
             ],
         ])->withViewData('seo', new SeoMeta(

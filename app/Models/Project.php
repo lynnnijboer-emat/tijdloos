@@ -77,6 +77,16 @@ class Project extends Model
     }
 
     /**
+     * Before/after photo pairs, shown as comparison sliders on the project page.
+     *
+     * @return HasMany<ProjectComparison, $this>
+     */
+    public function comparisons(): HasMany
+    {
+        return $this->hasMany(ProjectComparison::class)->orderBy('sort_order');
+    }
+
+    /**
      * @param  Builder<Project>  $query
      */
     #[Scope]

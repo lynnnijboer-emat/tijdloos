@@ -122,6 +122,44 @@ class ProjectForm
                                     ->maxLength(255),
                             ]),
                     ]),
+                Section::make('Voor en na')
+                    ->description('Een schuifblok op de projectpagina met de situatie voor en na. Het blok verschijnt alleen als hier minstens één paar foto\'s staat.')
+                    ->columnSpanFull()
+                    ->collapsible()
+                    ->schema([
+                        Repeater::make('comparisons')
+                            ->hiddenLabel()
+                            ->relationship('comparisons')
+                            ->defaultItems(0)
+                            ->orderColumn('sort_order')
+                            ->reorderableWithDragAndDrop()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['caption'] ?? null)
+                            ->addActionLabel('Voor/na-paar toevoegen')
+                            ->columns(2)
+                            ->schema([
+                                FileUpload::make('before_path')
+                                    ->label('Voor-foto')
+                                    ->image()
+                                    ->required()
+                                    ->disk('public')
+                                    ->directory('projects/comparisons')
+                                    ->visibility('public'),
+                                FileUpload::make('after_path')
+                                    ->label('Na-foto')
+                                    ->helperText('Gebruik bij voorkeur dezelfde uitsnede als de voor-foto.')
+                                    ->image()
+                                    ->required()
+                                    ->disk('public')
+                                    ->directory('projects/comparisons')
+                                    ->visibility('public'),
+                                TextInput::make('caption')
+                                    ->label('Bijschrift')
+                                    ->placeholder('Bijvoorbeeld: Woonkamer')
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
+                            ]),
+                    ]),
             ]);
     }
 }

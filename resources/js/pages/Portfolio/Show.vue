@@ -4,6 +4,8 @@ import { ArrowLeft } from 'lucide-vue-next';
 import { ref } from 'vue';
 import ImageLightbox from '@/components/ImageLightbox.vue';
 import type { LightboxImage } from '@/components/ImageLightbox.vue';
+import BeforeAfterSlider from '@/components/portfolio/BeforeAfterSlider.vue';
+import type { ProjectComparison } from '@/components/portfolio/BeforeAfterSlider.vue';
 import ResponsiveImage from '@/components/ResponsiveImage.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { contact } from '@/routes';
@@ -17,6 +19,7 @@ defineProps<{
         coverImageUrl: string | null;
         coverImageSrcset: string;
         images: LightboxImage[];
+        comparisons: ProjectComparison[];
     };
 }>();
 
@@ -54,6 +57,14 @@ const activeImageIndex = ref<number | null>(null);
                         </div>
                     </aside>
                 </div>
+
+                <section v-if="project.comparisons.length > 0" class="mt-16" aria-labelledby="comparisons-heading">
+                    <h2 id="comparisons-heading" class="font-display text-3xl text-ink sm:text-4xl">Voor en na</h2>
+                    <p class="mt-2 text-ink-soft">Schuif over de foto om het verschil te zien.</p>
+                    <div class="mt-6 grid gap-10" :class="project.comparisons.length > 1 ? 'lg:grid-cols-2' : 'max-w-4xl'">
+                        <BeforeAfterSlider v-for="comparison in project.comparisons" :key="comparison.id" :comparison="comparison" />
+                    </div>
+                </section>
 
                 <section v-if="project.images.length > 0" class="mt-16" aria-labelledby="gallery-heading">
                     <h2 id="gallery-heading" class="font-display text-3xl text-ink sm:text-4xl">Foto's</h2>

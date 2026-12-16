@@ -142,3 +142,27 @@ test('a service without price card content has no price card and empty details',
             ->where('service.details', '')
         );
 });
+
+test('duplicate items in expectations and features are shown once, trimmed', function () {
+    $service = Service::factory()->create([
+        'expectations' => ['Een grondige check', 'Een overzichtelijk verslag', ' Een overzichtelijk verslag ', 'Bevestiging'],
+        'features' => ['Persoonlijk', 'Persoonlijk'],
+    ]);
+
+    $this->get(route('services.show', $service))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('service.expectations', ['Een grondige check', 'Een overzichtelijk verslag', 'Bevestiging'])
+            ->where('service.features', ['Persoonlijk'])
+        );
+});
+
+test('the service page shows the description in the hero and keeps the price card in view', function () {
+    $source = file_get_contents(resource_path('js/pages/Services/Show.vue'));
+
+    expect($source)
+        ->toMatch('/<PageHero[^>]*>[\s\S]*v-html="service\.description"[\s\S]*<\/PageHero>/')
+        ->toMatch('/class="[^"]*\blg:sticky\b[^"]*"/')
+        ->toContain('<Link v-if="!service.price_card"')
+        ->toContain(':three-columns="otherServices.length === 3"');
+});

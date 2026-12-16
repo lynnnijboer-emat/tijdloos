@@ -5,6 +5,7 @@ use App\Filament\Resources\Projects\Pages\EditProject;
 use App\Filament\Resources\Projects\Pages\ListProjects;
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\ProjectComparison;
 use App\Models\ProjectImage;
 use App\Models\User;
 use Filament\Forms\Components\Repeater;
@@ -248,4 +249,63 @@ test('a project keeps its own slug when edited', function () {
         ->fillForm(['slug' => 'mijn-project'])
         ->call('save')
         ->assertHasNoFormErrors();
+});
+
+test('a project can be created with before/after photo pairs', function () {
+    $undoRepeaterFake = Repeater::fake();
+
+    try {
+        Livewire::test(CreateProject::class)
+            ->fillForm([
+                'title' => 'Woonkamer Hengelo',
+                'comparisons' => [
+                    [
+                        'before_path' => [UploadedFile::fake()->image('voor.jpg')],
+                        'after_path' => [UploadedFile::fake()->image('na.jpg')],
+                        'caption' => 'Woonkamer',
+                    ],
+                    [
+                        'before_path' => [UploadedFile::fake()->image('voor-2.jpg')],
+                        'after_path' => [UploadedFile::fake()->image('na-2.jpg')],
+                        'caption' => null,
+                    ],
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+    } finally {
+        $undoRepeaterFake();
+    }
+
+    $project = Project::query()->where('slug', 'woonkamer-hengelo')->firstOrFail();
+
+    expect($project->comparisons)->toHaveCount(2)
+        ->and($project->comparisons->pluck('caption')->all())->toBe(['Woonkamer', null])
+        ->and($project->comparisons->pluck('sort_order')->all())->toBe([1, 2]);
+
+    $project->comparisons->each(function (ProjectComparison $comparison): void {
+        expect($comparison->before_path)->toStartWith('projects/comparisons/')
+            ->and($comparison->after_path)->toStartWith('projects/comparisons/');
+        Storage::disk('public')->assertExists([$comparison->before_path, $comparison->after_path]);
+    });
+});
+
+test('a before/after pair needs both photos', function () {
+    $undoRepeaterFake = Repeater::fake();
+
+    try {
+        Livewire::test(CreateProject::class)
+            ->fillForm([
+                'title' => 'Half paar',
+                'comparisons' => [
+                    ['before_path' => [UploadedFile::fake()->image('voor.jpg')], 'after_path' => null, 'caption' => null],
+                ],
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['comparisons.0.after_path' => 'required']);
+    } finally {
+        $undoRepeaterFake();
+    }
+
+    assertDatabaseMissing(Project::class, ['slug' => 'half-paar']);
 });

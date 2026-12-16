@@ -88,16 +88,18 @@ class ServiceShowController extends Controller
     }
 
     /**
-     * Keep only non-empty string items of a stored JSON list.
+     * Keep only the non-empty string items of a stored JSON list, trimmed and without duplicates.
      *
      * @param  array<array-key, mixed>|null  $items
      * @return list<string>
      */
     private function filledItems(?array $items): array
     {
-        return array_values(array_filter(
+        $filledItems = array_filter(
             $items ?? [],
             fn (mixed $item): bool => is_string($item) && trim($item) !== '',
-        ));
+        );
+
+        return array_values(array_unique(array_map(trim(...), $filledItems)));
     }
 }
