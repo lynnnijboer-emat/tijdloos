@@ -14,7 +14,8 @@ createServer(
         createInertiaApp({
             page,
             render: renderToString,
-            title: (title, page) => pageTitle(title, page, appName),
+            title: (title, currentPage) =>
+                pageTitle(title, currentPage, appName),
             resolve: (name) =>
                 resolvePageComponent(
                     `./pages/${name}.vue`,

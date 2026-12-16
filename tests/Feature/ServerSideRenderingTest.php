@@ -37,9 +37,38 @@ test('the ssr bundle is built from the ssr entry to the configured path', functi
 });
 
 test('ssr is on by default and off in the test suite', function () {
-    expect((string) file_get_contents(config_path('inertia.php')))
-        ->toContain("'enabled' => (bool) env('INERTIA_SSR_ENABLED', true)")
-        ->and(config('inertia.ssr.enabled'))->toBeFalse();
+    expect(config('inertia.ssr.enabled'))->toBeFalse();
+
+    $testValue = getenv('INERTIA_SSR_ENABLED');
+    putenv('INERTIA_SSR_ENABLED');
+    unset($_ENV['INERTIA_SSR_ENABLED'], $_SERVER['INERTIA_SSR_ENABLED']);
+
+    try {
+        $defaultConfig = require config_path('inertia.php');
+    } finally {
+        putenv("INERTIA_SSR_ENABLED={$testValue}");
+        $_ENV['INERTIA_SSR_ENABLED'] = $_SERVER['INERTIA_SSR_ENABLED'] = $testValue;
+    }
+
+    expect($defaultConfig['ssr']['enabled'])->toBeTrue();
+});
+
+test('the browser hydrates server-rendered pages with the same title as the ssr entry', function () {
+    $client = (string) file_get_contents(resource_path('js/app.ts'));
+    $server = (string) file_get_contents(resource_path('js/ssr.ts'));
+
+    expect($client)
+        ->toContain("el?.hasAttribute('data-server-rendered')")
+        ->toContain('createSSRApp')
+        ->toContain('pageTitle(title, page, appName)')
+        ->and($server)->toContain('pageTitle(title, currentPage, appName)');
+});
+
+test('browser-only teleports and dates render the same on the server and in the browser', function () {
+    expect((string) file_get_contents(resource_path('js/components/ImageLightbox.vue')))
+        ->toContain('<Teleport v-if="isMounted" to="body">')
+        ->and((string) file_get_contents(resource_path('js/layouts/PublicLayout.vue')))
+        ->toContain("timeZone: 'Europe/Amsterdam'");
 });
 
 test('public pages include the server-rendered markup and head', function () {

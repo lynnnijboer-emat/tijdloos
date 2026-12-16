@@ -133,14 +133,14 @@ The public site is rendered on the server by Inertia SSR, so crawlers get the fu
 
 If the SSR server is down or a render fails, Laravel serves the page client-side as before, so the site stays up.
 
-**Locally** SSR is off (`INERTIA_SSR_ENABLED=false` in `.env`), and `npm run dev` always renders client-side. To try it:
+**Locally** SSR is off (`INERTIA_SSR_ENABLED=false` in `.env`), and `npm run dev` always renders client-side. To try it, set `INERTIA_SSR_ENABLED=true` in `.env` (`inertia:start-ssr` refuses to start while it is off), then:
 
 ```bash
 ddev exec npm run build:ssr
 ddev exec php artisan inertia:start-ssr   # keeps running; stop with Ctrl+C or `php artisan inertia:stop-ssr`
 ```
 
-Then set `INERTIA_SSR_ENABLED=true` in `.env` and open the site without the Vite dev server running (`public/hot` must not exist). `curl` on a page should show the page text inside `<div data-server-rendered="true" id="app">`. Components must not touch `window`, `document` or `localStorage` during setup: use `onMounted` (or a watcher that only fires on user actions) for browser-only code.
+Open the site without the Vite dev server running (`public/hot` must not exist). `curl` on a page should show the page text inside `<div data-server-rendered="true" id="app">`. Components must not touch `window`, `document` or `localStorage` during setup: use `onMounted` (or a watcher that only fires on user actions) for browser-only code.
 
 **Production** needs:
 
