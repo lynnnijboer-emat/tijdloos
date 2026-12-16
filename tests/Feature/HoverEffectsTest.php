@@ -38,16 +38,20 @@ test('every photo card zooms with the shared duration on hover and keyboard focu
     'project gallery' => 'pages/Portfolio/Show.vue',
 ]);
 
-test('project photo cards darken on hover and fade in their categories, title and place, like the live site', function () {
+test('project photo cards always show their title and place, and darken and fade in their categories on hover', function () {
     $card = file_get_contents(resource_path('js/components/portfolio/ProjectCardItem.vue'));
 
     expect($card)
         ->toContain('h-[350px] overflow-hidden')
         ->toContain('group-hover:bg-black/60 group-focus-visible:bg-black/60 [@media(hover:hover)]:bg-black/0')
         ->toContain('rounded-full border border-white')
-        ->toContain('delay-[333ms]')
-        ->and(substr_count($card, 'group-hover:opacity-100 group-focus-visible:opacity-100'))->toBe(3)
-        ->and(substr_count($card, '[@media(hover:hover)]:opacity-0'))->toBe(3);
+        ->toContain('bg-linear-to-t from-black/70 via-black/35 to-transparent')
+        ->and(substr_count($card, 'group-hover:opacity-100 group-focus-visible:opacity-100'))->toBe(1)
+        ->and(substr_count($card, '[@media(hover:hover)]:opacity-0'))->toBe(1);
+
+    $title = substr($card, strpos($card, '<component :is="headingLevel'));
+
+    expect($title)->not->toContain('opacity-0');
 
     foreach (['pages/Home.vue', 'pages/Portfolio/Index.vue'] as $page) {
         expect(file_get_contents(resource_path("js/{$page}")))

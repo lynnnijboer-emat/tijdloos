@@ -126,8 +126,8 @@ test('overview pages have unique titles and descriptions', function (string $rou
 })->with([
     'portfolio' => ['portfolio.index', [], 'Portfolio - Tijdloos Thuis'],
     'services' => ['services.index', [], 'Diensten - Tijdloos Thuis'],
-    'private package' => ['services.audience', ['audience' => ServiceAudience::Private], 'Pakket Particulier - Tijdloos Thuis'],
-    'business package' => ['services.audience', ['audience' => ServiceAudience::Business], 'Pakket Zakelijk - Tijdloos Thuis'],
+    'private package' => ['services.audience', ['audience' => ServiceAudience::Private], 'Diensten Particulier - Tijdloos Thuis'],
+    'business package' => ['services.audience', ['audience' => ServiceAudience::Business], 'Diensten Zakelijk - Tijdloos Thuis'],
 ]);
 
 test('the canonical url of a later portfolio page keeps the page number but drops other query parameters', function () {

@@ -24,7 +24,7 @@ defineProps<{
         >
             <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                 <h2 class="font-display text-ink text-3xl">{{ servicePackage.label }}</h2>
-                <Link :href="servicesAudience.url(servicePackage.audience)" class="text-brand hover:text-brand-dark text-sm font-medium"> Bekijk pakket {{ servicePackage.label.toLowerCase() }} &rarr; </Link>
+                <Link :href="servicesAudience.url(servicePackage.audience)" class="text-brand hover:text-brand-dark text-sm font-medium"> Bekijk diensten {{ servicePackage.label.toLowerCase() }} &rarr; </Link>
             </div>
             <ServiceCardGrid :services="servicePackage.services" />
         </section>

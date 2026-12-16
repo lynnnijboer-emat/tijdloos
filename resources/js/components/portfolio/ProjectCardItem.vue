@@ -15,8 +15,9 @@ const categoryNames = computed(() => props.project.categories.map((category) => 
 
 <template>
     <!--
-        Photo card like the live site: only the photo at rest; on hover or focus it darkens and zooms while
-        the categories, title and place fade in. Devices without hover show the text on a lighter dimming.
+        Photo card: the title and place always sit on a soft gradient so visitors can scan the grid; on hover or
+        focus the photo darkens and zooms and the categories fade in. Devices without hover show the categories
+        on a lighter dimming.
     -->
     <Link :href="portfolioShow.url(project.slug)" class="group relative isolate block h-[350px] overflow-hidden bg-stone">
         <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="" class="absolute inset-0 -z-10 size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105" />
@@ -24,11 +25,11 @@ const categoryNames = computed(() => props.project.categories.map((category) => 
         <p v-if="categoryNames" class="absolute top-4 left-4 rounded-full border border-white px-2.5 py-0.5 text-base text-white transition-opacity duration-1000 ease-soft group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0">
             {{ categoryNames }}
         </p>
-        <div class="absolute inset-x-0 bottom-0 p-4 text-white">
-            <component :is="headingLevel ?? 'h3'" class="font-display text-[28px] leading-tight transition-opacity duration-1000 ease-soft group-hover:opacity-100 group-focus-visible:opacity-100 sm:text-[32px] [@media(hover:hover)]:opacity-0">
+        <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 via-black/35 to-transparent p-4 pt-16 text-white">
+            <component :is="headingLevel ?? 'h3'" class="font-display text-[28px] leading-tight sm:text-[32px]">
                 {{ project.title }}
             </component>
-            <p v-if="project.location" class="mt-1.5 text-base transition-opacity delay-[333ms] duration-1000 ease-soft group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0">
+            <p v-if="project.location" class="mt-1.5 text-base">
                 {{ project.location }}
             </p>
         </div>

@@ -95,3 +95,36 @@ test('the static pages are linked via their Wayfinder routes instead of plain pa
         ->toContain('href: processBusiness()')
         ->and($homeSource)->toContain(':href="aboutPage.url()"');
 });
+
+test('the services are called "Diensten" everywhere instead of "Pakket" or "Pakketten"', function () {
+    $sources = [
+        'layouts/PublicLayout.vue',
+        'pages/Services/Index.vue',
+        'pages/Services/Audience.vue',
+        'pages/Pages/Individuals.vue',
+        'pages/Pages/Business.vue',
+        'components/services/ServiceCardGrid.vue',
+    ];
+
+    foreach ($sources as $source) {
+        expect(file_get_contents(resource_path("js/{$source}")))->not->toMatch('/pakket/i');
+    }
+
+    expect(substr_count(file_get_contents(resource_path('js/layouts/PublicLayout.vue')), "title: 'Diensten'"))->toBe(3);
+});
+
+test('the footer links the services overview', function () {
+    expect(file_get_contents(resource_path('js/layouts/PublicLayout.vue')))
+        ->toContain("{ title: 'Diensten', href: servicesIndex() }");
+});
+
+test('the services audience page is titled "Diensten"', function () {
+    $this->get('/diensten/particulier')
+        ->assertSee('<title data-inertia>Diensten Particulier - Tijdloos Thuis</title>', escape: false);
+});
+
+test('the document language is Dutch', function () {
+    expect(config('app.locale'))->toBe('nl');
+
+    $this->get('/')->assertSee('<html lang="nl"', escape: false);
+});

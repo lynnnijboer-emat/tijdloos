@@ -30,7 +30,7 @@ class ServiceAudienceController extends Controller
             ],
             'services' => $services,
         ])->withViewData('seo', new SeoMeta(
-            title: "Pakket {$audience->label()}",
+            title: "Diensten {$audience->label()}",
             description: match ($audience) {
                 ServiceAudience::Private => 'De diensten van Tijdloos Thuis voor particulieren: van interieuradvies aan huis tot een compleet ontwerp en styling van je woning.',
                 ServiceAudience::Business => 'De diensten van Tijdloos Thuis voor bedrijven: interieurontwerp en styling voor kantoren, winkels, horeca en andere zakelijke ruimtes.',
