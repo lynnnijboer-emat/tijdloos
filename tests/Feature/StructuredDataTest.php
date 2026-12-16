@@ -199,3 +199,11 @@ test('json-ld values are escaped so they cannot close the script element', funct
         ->and($html)->toContain('\\u003C/script\\u003E\\u003Cscript\\u003Ealert(\\u0022x\\u0022) \\u0026 \\u0027y\\u0027')
         ->and(breadcrumbTrail($html)[2][0])->toBe('</script><script>alert("x") & \'y\'');
 });
+
+test('a title with invalid utf-8 still renders the page', function () {
+    $project = Project::factory()->create(['title' => "Caf\xE9 Hengelo"]);
+
+    $html = $this->get(route('portfolio.show', $project))->assertOk()->getContent();
+
+    expect(breadcrumbTrail($html)[2][0])->toBe("Caf\u{FFFD} Hengelo");
+});

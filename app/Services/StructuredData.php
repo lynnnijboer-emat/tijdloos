@@ -16,12 +16,14 @@ final class StructuredData
 {
     /**
      * Flags that keep the JSON safe inside a <script> element: "<", ">", "&", "'" and '"' become \u escapes.
+     * Invalid UTF-8 (e.g. in imported titles) is replaced rather than failing the whole page.
      */
     public const int JSON_FLAGS = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-        | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
+        | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR;
 
     /**
      * Breadcrumb trails of the static pages, keyed by Inertia component: route names from the homepage down.
+     * The names match the titles the Vue pages pass to PublicLayout; keep them in step.
      *
      * @var array<string, list<array{0: string, 1: string}>>
      */
