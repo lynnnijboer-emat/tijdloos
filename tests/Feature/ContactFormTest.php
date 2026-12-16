@@ -205,6 +205,9 @@ test('blank lines in a field cannot break out of the HTML block and inject Markd
         ->assertDontSeeInHtml('<h1>Kop</h1>', false)
         ->assertDontSeeInHtml('<strong>vet</strong>', false)
         ->assertSeeInHtml('[klik](https://evil.example)', false);
+
+    // A newline left after a <br> (as nl2br does) is what a blank line can be built from.
+    expect($mail->render())->not->toMatch('/<br\s*\/?>[\r\n]/');
 })->with([
     'voornaam' => ["Anna\n\n[klik](https://evil.example)\n\n# Kop\n\n**vet**", 'de Vries', 'Hallo'],
     'achternaam' => ['Anna', "de Vries\r\n\r\n[klik](https://evil.example)\r\n\r\n# Kop\r\n\r\n**vet**", 'Hallo'],
