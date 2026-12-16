@@ -41,7 +41,7 @@ class RegionShowController extends Controller
                 'name' => $region->name,
                 'title' => $title,
                 'heading' => $heading,
-                'intro' => $introExcerpt === null ? '' : $intro,
+                'intro' => $introExcerpt === null && ! str_contains($intro, '<img') ? '' : $intro,
             ],
             'projects' => $projects->map(fn (Project $project): array => [
                 'id' => $project->id,

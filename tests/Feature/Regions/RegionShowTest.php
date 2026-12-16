@@ -105,3 +105,11 @@ test('an intro without text is passed as empty so no empty section renders', fun
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('region.intro', ''));
 });
+
+test('an intro with only an image is kept', function () {
+    $region = Region::factory()->create(['intro' => '<p><img src="/a.jpg" alt="Woonkamer"></p>']);
+
+    $this->get(route('regions.show', $region))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('region.intro', '<p><img src="/a.jpg" alt="Woonkamer"></p>'));
+});
