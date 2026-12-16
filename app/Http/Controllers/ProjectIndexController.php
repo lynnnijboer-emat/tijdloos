@@ -57,6 +57,7 @@ class ProjectIndexController extends Controller
             'id' => $project->id,
             'title' => $project->title,
             'slug' => $project->slug,
+            'location' => $project->location,
             'cover_image_url' => $project->cover_image_path !== null
                 ? Storage::disk('public')->url($project->cover_image_path)
                 : null,

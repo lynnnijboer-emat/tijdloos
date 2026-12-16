@@ -24,6 +24,29 @@ class ElementorPageParser
         );
     }
 
+    /**
+     * Read the subtitle (the place) under each project card of an Elementor loop grid,
+     * such as the portfolio overview. The REST API does not expose this field.
+     *
+     * @return array<string, string> Places keyed by the project slug.
+     */
+    public function parseLoopCardDescriptions(string $html): array
+    {
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $descriptions = [];
+
+        foreach ($document->querySelectorAll('[data-elementor-type="loop-item"] a.elementor-cta') as $card) {
+            $slug = basename((string) parse_url((string) $card->getAttribute('href'), PHP_URL_PATH));
+            $description = $this->optionalText($card, '.elementor-cta__description');
+
+            if ($slug !== '' && $description !== null && ! isset($descriptions[$slug])) {
+                $descriptions[$slug] = $description;
+            }
+        }
+
+        return $descriptions;
+    }
+
     public function parseService(string $html): ParsedServicePage
     {
         $widgets = $this->mainWidgets($html);

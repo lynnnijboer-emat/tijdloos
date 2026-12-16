@@ -34,10 +34,27 @@ test('every photo card zooms with the shared duration on hover and keyboard focu
         ->not->toMatch('/(?<!motion-safe:)group-hover:scale-105/');
 })->with([
     'service cards' => 'components/services/ServiceCardItem.vue',
-    'portfolio overview' => 'pages/Portfolio/Index.vue',
+    'project cards' => 'components/portfolio/ProjectCardItem.vue',
     'project gallery' => 'pages/Portfolio/Show.vue',
-    'home projects' => 'pages/Home.vue',
 ]);
+
+test('project photo cards darken on hover and fade in their categories, title and place, like the live site', function () {
+    $card = file_get_contents(resource_path('js/components/portfolio/ProjectCardItem.vue'));
+
+    expect($card)
+        ->toContain('h-[350px] overflow-hidden')
+        ->toContain('group-hover:bg-black/60 group-focus-visible:bg-black/60 [@media(hover:hover)]:bg-black/0')
+        ->toContain('rounded-full border border-white')
+        ->toContain('delay-[333ms]')
+        ->and(substr_count($card, 'group-hover:opacity-100 group-focus-visible:opacity-100'))->toBe(3)
+        ->and(substr_count($card, '[@media(hover:hover)]:opacity-0'))->toBe(3);
+
+    foreach (['pages/Home.vue', 'pages/Portfolio/Index.vue'] as $page) {
+        expect(file_get_contents(resource_path("js/{$page}")))
+            ->toContain('<ProjectCardItem :project="project"')
+            ->toContain('grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3');
+    }
+});
 
 test('service photo cards lift their dimming and show an arrow on hover and keyboard focus, like the live site', function () {
     $card = file_get_contents(resource_path('js/components/services/ServiceCardItem.vue'));

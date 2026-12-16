@@ -64,6 +64,14 @@ class WordPressClient
         return $this->request()->get($url)->throw()->body();
     }
 
+    /**
+     * Fetch the HTML of a page on the site, by its path.
+     */
+    public function pageHtml(string $path): string
+    {
+        return $this->html(rtrim($this->baseUrl, '/').'/'.ltrim($path, '/'));
+    }
+
     private function apiUrl(string $endpoint): string
     {
         return rtrim($this->baseUrl, '/').'/wp-json/wp/v2/'.ltrim($endpoint, '/');

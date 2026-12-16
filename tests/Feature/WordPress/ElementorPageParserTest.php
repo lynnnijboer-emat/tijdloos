@@ -125,3 +125,20 @@ test('it returns empty results when the page has no single template', function (
     expect($page->content)->toBeNull()
         ->and($page->images)->toBe([]);
 });
+
+test('it reads the place under each project card of a portfolio loop grid', function () {
+    $card = fn (string $href, string $title, string $place): string => '<div data-elementor-type="loop-item" class="e-loop-item">'
+        .'<a class="elementor-cta" href="'.$href.'"><div class="elementor-cta__content">'
+        .'<h2 class="elementor-cta__title">'.$title.'</h2>'
+        .($place !== '' ? '<span class="elementor-cta__description"> '.$place.' </span>' : '')
+        .'</div></a></div>';
+
+    $html = elementorPage('', $card('https://wp.test/interieurontwerp-borne/', 'Interieurontwerp Borne', 'Enschede')
+        .$card('https://wp.test/verbouwing-oldenzaal/', 'Verbouwing Oldenzaal', 'Oldenzaal')
+        .$card('https://wp.test/zonder-plaats/', 'Zonder plaats', ''));
+
+    expect((new ElementorPageParser)->parseLoopCardDescriptions($html))->toBe([
+        'interieurontwerp-borne' => 'Enschede',
+        'verbouwing-oldenzaal' => 'Oldenzaal',
+    ]);
+});

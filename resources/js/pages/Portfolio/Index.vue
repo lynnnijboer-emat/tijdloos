@@ -1,23 +1,19 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
-import ResponsiveImage from '@/components/ResponsiveImage.vue';
+import ProjectCardItem from '@/components/portfolio/ProjectCardItem.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { revealStagger } from '@/lib/reveal';
-import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
+import { index as portfolioIndex } from '@/routes/portfolio';
+import type { ProjectCard } from '@/types/portfolio';
 
 type CategoryOption = {
     name: string;
     slug: string;
 };
 
-type ProjectCard = {
+type ProjectListItem = ProjectCard & {
     id: number;
-    title: string;
-    slug: string;
-    cover_image_url: string | null;
-    cover_image_srcset: string;
-    categories: CategoryOption[];
 };
 
 type PaginationLink = {
@@ -27,7 +23,7 @@ type PaginationLink = {
 };
 
 type PaginatedProjects = {
-    data: ProjectCard[];
+    data: ProjectListItem[];
     links: PaginationLink[];
     last_page: number;
     prev_page_url: string | null;
@@ -88,10 +84,6 @@ function filterHref(categorySlug: string | null): string {
     return portfolioIndex.url(categorySlug ? { query: { categorie: categorySlug } } : undefined);
 }
 
-function projectHref(slug: string): string {
-    return portfolioShow.url(slug);
-}
-
 /**
  * Laravel's paginator wraps the numbered links in (translated) previous/next
  * entries; those are rendered separately from prev_page_url/next_page_url.
@@ -120,21 +112,9 @@ function filterButtonClass(isActive: boolean): string {
 
             <p v-if="projects.data.length === 0" :key="page.url" class="text-center text-ink-soft" :class="gridLoadingClass" :aria-busy="isLoadingProjects">Er zijn nog geen projecten om te tonen.</p>
 
-            <ul v-else :key="page.url" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" :class="gridLoadingClass" :aria-busy="isLoadingProjects">
+            <ul v-else :key="page.url" class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3" :class="gridLoadingClass" :aria-busy="isLoadingProjects">
                 <li v-for="(project, index) in projects.data" :key="project.id" v-reveal="{ delay: revealStagger(index), fade: true }">
-                    <Link :href="projectHref(project.slug)" class="group block overflow-hidden bg-sand">
-                        <div class="aspect-[4/3] overflow-hidden bg-stone">
-                            <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="h-full w-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105" />
-                        </div>
-                        <div class="p-5">
-                            <h2 class="font-display text-xl text-ink transition-colors duration-(--duration-hover) ease-soft group-hover:text-brand group-focus-visible:text-brand">
-                                {{ project.title }}
-                            </h2>
-                            <p v-if="project.categories.length > 0" class="mt-2 text-sm text-ink-soft">
-                                {{ project.categories.map((category) => category.name).join(', ') }}
-                            </p>
-                        </div>
-                    </Link>
+                    <ProjectCardItem :project="project" heading-level="h2" />
                 </li>
             </ul>
 

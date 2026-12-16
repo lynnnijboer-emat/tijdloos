@@ -1,28 +1,16 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import ContactForm from '@/components/ContactForm.vue';
-import ResponsiveImage from '@/components/ResponsiveImage.vue';
+import ProjectCardItem from '@/components/portfolio/ProjectCardItem.vue';
 import ServiceCardGrid from '@/components/services/ServiceCardGrid.vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { revealStagger } from '@/lib/reveal';
 import { contact } from '@/routes';
 import { about as aboutPage } from '@/routes/pages';
-import { index as portfolioIndex, show as portfolioShow } from '@/routes/portfolio';
+import { index as portfolioIndex } from '@/routes/portfolio';
 import { index as servicesIndex } from '@/routes/services';
+import type { ProjectCard } from '@/types/portfolio';
 import type { ServiceCard } from '@/types/services';
-
-type ProjectCategory = {
-    name: string;
-    slug: string;
-};
-
-type ProjectCard = {
-    title: string;
-    slug: string;
-    cover_image_url: string | null;
-    cover_image_srcset: string;
-    categories: ProjectCategory[];
-};
 
 type ReviewCard = {
     author_name: string;
@@ -100,21 +88,9 @@ function formatReviewDate(date: string): string {
             <div class="mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28">
                 <h2 v-reveal="{ fade: true }" class="font-display text-3xl text-ink sm:text-4xl">Inspiratie begint hier</h2>
 
-                <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <ul class="mt-10 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                     <li v-for="(project, index) in projects" :key="project.slug" v-reveal="{ delay: revealStagger(index), fade: true }">
-                        <Link :href="portfolioShow.url(project.slug)" class="group block">
-                            <div class="aspect-[4/3] overflow-hidden bg-stone">
-                                <ResponsiveImage v-if="project.cover_image_url" :src="project.cover_image_url" :srcset="project.cover_image_srcset" sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 100vw" :alt="project.title" class="size-full object-cover transition-transform duration-(--duration-zoom) ease-soft motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105" />
-                            </div>
-                            <h3 class="mt-4 text-lg font-semibold text-ink transition-colors duration-(--duration-hover) ease-soft group-hover:text-brand group-focus-visible:text-brand">
-                                {{ project.title }}
-                            </h3>
-                            <ul v-if="project.categories.length > 0" class="mt-2 flex flex-wrap gap-2">
-                                <li v-for="category in project.categories" :key="category.slug" class="rounded-full bg-white px-3 py-1 text-xs text-ink-soft">
-                                    {{ category.name }}
-                                </li>
-                            </ul>
-                        </Link>
+                        <ProjectCardItem :project="project" />
                     </li>
                 </ul>
 

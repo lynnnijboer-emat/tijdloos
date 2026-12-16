@@ -93,6 +93,7 @@ test('a project can be created with categories and a gallery', function () {
         Livewire::test(CreateProject::class)
             ->fillForm([
                 'title' => 'Landelijke keuken',
+                'location' => 'Lonneker',
                 'content' => '<p>Een warme keuken.</p>',
                 'cover_image_path' => [UploadedFile::fake()->image('cover.jpg')],
                 'published_at' => '2026-01-01 10:00:00',
@@ -114,6 +115,7 @@ test('a project can be created with categories and a gallery', function () {
     $project = Project::query()->where('slug', 'landelijke-keuken')->firstOrFail();
 
     expect($project->title)->toBe('Landelijke keuken')
+        ->and($project->location)->toBe('Lonneker')
         ->and($project->published_at?->toDateTimeString())->toBe('2026-01-01 10:00:00')
         ->and($project->cover_image_path)->toStartWith('projects/')
         ->and($project->categories->pluck('id')->all())->toBe([$category->id])

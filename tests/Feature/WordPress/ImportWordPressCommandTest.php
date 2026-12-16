@@ -32,6 +32,9 @@ beforeEach(function () {
         .'</div></div>'
         .'</div>';
 
+    $this->portfolioOverview = Http::response('<div data-elementor-type="loop-item"><a class="elementor-cta" href="https://wp.test/keukenontwerp-lonneker/">'
+        .'<h2 class="elementor-cta__title">Keuken</h2><span class="elementor-cta__description">Lonneker</span></a></div>');
+
     Http::fake([
         'wp.test/wp-json/wp/v2/categories*' => Http::response([
             ['id' => 1, 'name' => 'Uncategorized', 'slug' => 'uncategorized'],
@@ -62,6 +65,7 @@ beforeEach(function () {
         'wp.test/wp-json/wp/v2/media/11*' => Http::response(['source_url' => 'https://wp.test/wp-content/uploads/2026/05/keuken.jpg', 'alt_text' => '']),
         'wp.test/wp-content/uploads/*' => Http::response('image-bytes'),
         'wp.test/keukenontwerp-lonneker/' => Http::response($projectHtml),
+        'wp.test/portfolio/' => fn () => $this->portfolioOverview,
         'wp.test/dienst/advies-op-kantoor/' => Http::response($serviceHtml),
     ]);
 });
@@ -74,6 +78,7 @@ test('it imports categories, projects with images and services', function () {
     $project = Project::query()->with(['categories', 'images'])->sole();
     expect($project->wordpress_id)->toBe(4188)
         ->and($project->title)->toBe('Keuken – Lonneker')
+        ->and($project->location)->toBe('Lonneker')
         ->and($project->content)->toBe('<p>Een warm interieur.</p>')
         ->and($project->published_at?->toDateString())->toBe('2026-05-19')
         ->and($project->cover_image_path)->toBe('wordpress/2026/05/cover.jpg')
@@ -129,4 +134,12 @@ test('it skips images when importing without media', function () {
 
 test('it fails when the uploads folder does not exist', function () {
     $this->artisan('wordpress:import', ['--uploads' => '/niet/bestaand'])->assertFailed();
+});
+
+test('a missing portfolio overview leaves the project places empty instead of failing the import', function () {
+    $this->portfolioOverview = Http::response('', 500);
+
+    $this->artisan('wordpress:import', ['--without-media' => true])->assertSuccessful();
+
+    expect(Project::query()->sole()->location)->toBeNull();
 });

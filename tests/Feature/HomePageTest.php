@@ -49,6 +49,7 @@ test('the homepage shows the six newest published projects with categories', fun
     $newest = Project::factory()->create([
         'title' => 'Keukenontwerp Lonneker',
         'slug' => 'keukenontwerp-lonneker',
+        'location' => 'Lonneker',
         'cover_image_path' => 'wordpress/keuken.jpg',
         'published_at' => now()->subHour(),
     ]);
@@ -69,6 +70,7 @@ test('the homepage shows the six newest published projects with categories', fun
             ->where('projects.0', [
                 'title' => 'Keukenontwerp Lonneker',
                 'slug' => 'keukenontwerp-lonneker',
+                'location' => 'Lonneker',
                 'cover_image_url' => Storage::disk('public')->url('wordpress/keuken.jpg'),
                 'cover_image_srcset' => '',
                 'categories' => [['name' => 'Particulier', 'slug' => 'particulier']],

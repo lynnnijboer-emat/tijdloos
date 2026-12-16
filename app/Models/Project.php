@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $wordpress_id
  * @property string $title
  * @property string $slug
+ * @property string|null $location
  * @property string|null $content
  * @property string|null $cover_image_path
  * @property CarbonImmutable|null $published_at
@@ -35,6 +36,7 @@ class Project extends Model
         'wordpress_id',
         'title',
         'slug',
+        'location',
         'content',
         'cover_image_path',
         'published_at',

@@ -7,6 +7,8 @@ use App\Models\Category;
 use App\Models\Project;
 use App\Models\Service;
 use Closure;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 
@@ -74,6 +76,7 @@ class WordPressImporter
     private function importProjects(ImportSummary $summary, array $categoryIds): void
     {
         $posts = $this->client->collection('posts', ['_fields' => 'id,slug,link,title,date_gmt,categories,featured_media']);
+        $locations = $this->projectLocations();
 
         foreach ($posts as $post) {
             $title = $this->decode($this->string($post, 'title.rendered'));
@@ -86,6 +89,7 @@ class WordPressImporter
                 [
                     'title' => $title,
                     'slug' => $this->string($post, 'slug'),
+                    'location' => $locations[$this->string($post, 'slug')] ?? null,
                     'content' => $page->content,
                     'published_at' => Carbon::parse($this->string($post, 'date_gmt'), 'UTC'),
                 ],
@@ -102,6 +106,23 @@ class WordPressImporter
             }
 
             $summary->projects++;
+        }
+    }
+
+    /**
+     * Places shown under the project cards on the portfolio overview, keyed by slug. The import
+     * goes on without them when that page cannot be read.
+     *
+     * @return array<string, string>
+     */
+    private function projectLocations(): array
+    {
+        try {
+            return $this->parser->parseLoopCardDescriptions($this->client->pageHtml('portfolio/'));
+        } catch (RequestException|ConnectionException) {
+            $this->progress('Portfolio-overzicht niet bereikbaar; plaatsen worden overgeslagen.');
+
+            return [];
         }
     }
 

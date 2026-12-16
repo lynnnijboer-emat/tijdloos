@@ -50,6 +50,11 @@ class ProjectForm
                                 ->alphaDash()
                                 ->unique(ignoreRecord: true)
                                 ->columnSpan(1),
+                            TextInput::make('location')
+                                ->label('Plaats')
+                                ->helperText('Verschijnt onder de titel op de portfoliokaart.')
+                                ->maxLength(255)
+                                ->columnSpan(1),
                             RichEditor::make('content')
                                 ->label('Tekst')
                                 ->fileAttachmentsDisk('public')

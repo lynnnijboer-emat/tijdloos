@@ -77,7 +77,7 @@ class HomeController extends Controller
     }
 
     /**
-     * @return list<array{title: string, slug: string, cover_image_url: string|null, cover_image_srcset: string, categories: list<array{name: string, slug: string}>}>
+     * @return list<array{title: string, slug: string, location: string|null, cover_image_url: string|null, cover_image_srcset: string, categories: list<array{name: string, slug: string}>}>
      */
     private function latestProjects(ImageVariants $imageVariants): array
     {
@@ -87,10 +87,11 @@ class HomeController extends Controller
             ->latest('published_at')
             ->latest('id')
             ->limit(self::LatestProjectsCount)
-            ->get(['id', 'title', 'slug', 'cover_image_path', 'published_at'])
+            ->get(['id', 'title', 'slug', 'location', 'cover_image_path', 'published_at'])
             ->map(fn (Project $project): array => [
                 'title' => $project->title,
                 'slug' => $project->slug,
+                'location' => $project->location,
                 'cover_image_url' => $project->cover_image_path !== null
                     ? Storage::disk('public')->url($project->cover_image_path)
                     : null,
