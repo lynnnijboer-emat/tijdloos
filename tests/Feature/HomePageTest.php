@@ -9,6 +9,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
+/**
+ * Home.vue with runs of whitespace collapsed, so source assertions survive ESLint wrapping attributes.
+ */
+function homeVueSourceWithCollapsedWhitespace(): string
+{
+    return preg_replace('/\s+/', ' ', file_get_contents(resource_path('js/pages/Home.vue')));
+}
+
 test('the homepage renders the home component', function () {
     $this->get(route('home'))
         ->assertOk()
@@ -169,7 +177,7 @@ test('the google review url defaults to the existing review page', function () {
 });
 
 test('the homepage hero plays the Vimeo video in the background, muted and without tracking', function () {
-    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+    $home = homeVueSourceWithCollapsedWhitespace();
 
     expect($home)
         ->toContain('https://player.vimeo.com/video/1069875240?h=7136761ce3&background=1&autoplay=1&loop=1&muted=1&autopause=0&dnt=1')
@@ -179,7 +187,7 @@ test('the homepage hero plays the Vimeo video in the background, muted and witho
 });
 
 test('the homepage hero video can be paused and played again with an accessible button', function () {
-    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+    $home = homeVueSourceWithCollapsedWhitespace();
 
     expect($home)
         ->toContain('const isHeroVideoPaused = ref(false);')
@@ -190,7 +198,7 @@ test('the homepage hero video can be paused and played again with an accessible 
 });
 
 test('the homepage hero only loads the video on medium screens and up, after the page has loaded', function () {
-    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+    $home = homeVueSourceWithCollapsedWhitespace();
     $composable = file_get_contents(resource_path('js/composables/useDeferredBackgroundVideo.ts'));
 
     expect($home)
@@ -217,7 +225,7 @@ test('the deferred background video reads browser APIs only after mounting, so i
 });
 
 test('the homepage hero photo stays the LCP element with responsive webp variants', function () {
-    $home = file_get_contents(resource_path('js/pages/Home.vue'));
+    $home = homeVueSourceWithCollapsedWhitespace();
 
     expect($home)
         ->toContain('<source type="image/webp" srcset="/images/home/hero-640.webp 640w, /images/home/hero-960.webp 960w, /images/home/hero-1280.webp 1280w, /images/home/hero-1920.webp 1920w" sizes="max(100vw, 142vh)" />')
